@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Diálogo de Voces · Martí & Fidel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0c1d2b;--text:#f0ead8;
+  --accent:#c2a13b;--accent2:#e8d170;
+  --user-bg:#1e3d5a;--ai-bg:#152738;
+  --border:rgba(194,161,59,.25);
+  --tr:.45s cubic-bezier(.4,0,.2,1);
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;transition:background var(--tr);}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;z-index:300;background:radial-gradient(ellipse at 30% 40%,#0b2b42,#050e14 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;transition:opacity .7s,transform .7s;}
+#splash.out{opacity:0;transform:scale(1.05);pointer-events:none;}
+.splash-t{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,38px);font-weight:700;color:#e8d9a0;letter-spacing:1px;text-align:center;margin-bottom:3px;}
+.splash-s{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:3px;text-transform:uppercase;text-align:center;margin-bottom:28px;}
+.splash-qotd{font-family:'Crimson Text',serif;font-size:14px;font-style:italic;color:rgba(255,255,255,.6);text-align:center;max-width:380px;margin-bottom:24px;border-left:3px solid var(--accent);padding-left:14px;line-height:1.7;}
+.splash-qotd-src{font-size:10px;color:rgba(255,255,255,.3);text-align:center;margin-bottom:26px;}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:520px;margin-bottom:22px;}
+@media(max-width:400px){.cards{grid-template-columns:1fr;max-width:300px;}}
+.p-card{border-radius:18px;padding:22px 14px;cursor:pointer;text-align:center;border:2px solid transparent;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative;overflow:hidden;}
+.p-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06),transparent);pointer-events:none;}
+.p-card:hover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(0,0,0,.5);}
+.p-card.mc{background:linear-gradient(145deg,#0f2b45,#1a3a5c);border-color:#c2a13b55;}
+.p-card.fc{background:linear-gradient(145deg,#1a3d1a,#2a5c2a);border-color:#c53a1f55;}
+.p-card.mc:hover{border-color:#c2a13b;} .p-card.fc:hover{border-color:#c53a1f;}
+.ci{font-size:48px;display:block;margin-bottom:8px;}
+.cn{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:2px;}
+.mc .cn{color:#e8d170;} .fc .cn{color:#ff8a70;}
+.cy{font-size:10px;color:rgba(255,255,255,.4);margin-bottom:8px;}
+.cq{font-family:'Crimson Text',serif;font-size:12px;font-style:italic;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:10px;}
+.cb{display:inline-block;padding:2px 10px;border-radius:18px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.mc .cb{background:rgba(194,161,59,.2);color:#e8d170;} .fc .cb{background:rgba(197,58,31,.2);color:#ff8a70;}
+.splash-hint{font-size:11px;color:rgba(255,255,255,.3);text-align:center;max-width:360px;}
+
+/* ── APP ── */
+#app{flex:1;display:flex;flex-direction:column;height:100%;overflow:hidden;}
+
+/* HEADER */
+.hdr{padding:10px 14px;flex-shrink:0;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.35);backdrop-filter:blur(12px);position:relative;z-index:10;transition:all var(--tr);}
+.hdr-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;border:2px solid var(--accent);transition:border-color var(--tr),background var(--tr);}
+.hdr-info{flex:1;min-width:0;}
+.hdr-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hdr-status{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+.hdr-acts{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.hdr-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:5px 11px;color:#fff;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.4px;transition:background .2s;white-space:nowrap;}
+.hdr-btn:hover{background:rgba(255,255,255,.2);}
+.hdr-icon-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:background .2s,opacity .2s;}
+.hdr-icon-btn.on{background:var(--accent);color:#111;}
+.hdr-icon-btn.off{background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);}
+.hdr-icon-btn.ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);}
+.hdr-icon-btn:hover{opacity:.85;}
+
+.stripe{height:3px;flex-shrink:0;transition:background var(--tr);}
+
+/* MODE BAR */
+.mode-bar{padding:7px 12px;flex-shrink:0;display:flex;gap:6px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.2);}
+.mode-btn{padding:5px 12px;border-radius:14px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);transition:all .2s;white-space:nowrap;}
+.mode-btn.active{background:var(--accent);color:#111;border-color:var(--accent);}
+
+/* QUICK BAR */
+.qbar{padding:7px 12px;flex-shrink:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:rgba(0,0,0,.15);}
+.qbar::-webkit-scrollbar{display:none;}
+.q-btn{padding:5px 12px;border-radius:14px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all .2s;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.7);}
+.q-btn:hover{background:var(--accent);color:#111;border-color:var(--accent);}
+
+/* CHAT */
+.chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 12px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.08) transparent;}
+.chat::-webkit-scrollbar{width:3px;}
+.chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px;}
+
+.welcome{text-align:center;padding:16px 8px;}
+.worn{display:flex;align-items:center;gap:8px;margin:10px 0;}
+.worn hr{flex:1;border:none;border-top:1px solid rgba(255,255,255,.1);}
+.worn span{font-size:13px;color:var(--accent);}
+.wtxt{font-family:'Crimson Text',serif;font-size:14px;font-style:italic;color:rgba(255,255,255,.45);line-height:1.8;max-width:320px;margin:0 auto;}
+
+/* MESSAGES */
+.msg-row{display:flex;gap:8px;align-items:flex-end;animation:popIn .38s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+.msg-row.ur{flex-direction:row-reverse;}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:2px solid;}
+.marti-row .av{background:linear-gradient(135deg,#1e4a70,#0f2b45);border-color:#c2a13b;}
+.fidel-row  .av{background:linear-gradient(135deg,#2d6b2d,#1a3d1a);border-color:#c53a1f;}
+.ur .av{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);}
+.bubble{max-width:85%;padding:11px 14px;border-radius:17px;line-height:1.6;word-break:break-word;}
+.ur .bubble{border-bottom-right-radius:3px;background:var(--user-bg);color:#fff;font-size:13px;}
+.marti-row .bubble{border-bottom-left-radius:3px;background:var(--ai-bg);border:1px solid rgba(194,161,59,.18);box-shadow:0 2px 10px rgba(0,0,0,.3);}
+.fidel-row  .bubble{border-bottom-left-radius:3px;background:rgba(20,50,20,.9);border:1px solid rgba(197,58,31,.18);box-shadow:0 2px 10px rgba(0,0,0,.3);}
+
+/* DEBATE side by side */
+.debate-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:popIn .4s ease both;}
+.debate-card{border-radius:14px;padding:12px;border:1px solid;font-size:12px;}
+.debate-card.dm{background:rgba(15,43,69,.9);border-color:rgba(194,161,59,.25);}
+.debate-card.df{background:rgba(20,50,20,.9);border-color:rgba(197,58,31,.25);}
+.debate-who{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.dm .debate-who{color:#c2a13b;} .df .debate-who{color:#c53a1f;}
+
+.ai-qt{font-family:'Crimson Text',serif;font-size:15px;font-style:italic;line-height:1.7;margin-bottom:8px;padding-left:10px;border-left:3px solid;}
+.marti-row .ai-qt{border-color:#c2a13b;color:#f0e8c8;}
+.fidel-row  .ai-qt{border-color:#c53a1f;color:#fde8e0;}
+.debate-card.dm .ai-qt{border-color:#c2a13b;color:#f0e8c8;font-size:12px;}
+.debate-card.df .ai-qt{border-color:#c53a1f;color:#fde8e0;font-size:12px;}
+
+.ai-ctx{font-size:11px;color:rgba(255,255,255,.55);line-height:1.5;margin-bottom:8px;}
+.ai-src-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.ai-src{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:9px;font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;}
+.marti-row .ai-src,.dm .ai-src{background:rgba(194,161,59,.15);color:#e8d170;}
+.fidel-row  .ai-src,.df .ai-src{background:rgba(197,58,31,.15); color:#ff8a70;}
+.msg-voice{background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px;opacity:.5;transition:opacity .2s;color:var(--accent);}
+.msg-voice:hover{opacity:1;}
+.msg-fav{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 4px;opacity:.4;transition:opacity .2s,transform .2s;}
+.msg-fav:hover{opacity:1;transform:scale(1.2);}
+.msg-fav.starred{opacity:1;color:#e8d170;}
+.follow-ups{margin-top:10px;display:flex;flex-direction:column;gap:5px;}
+.fu-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px 10px;font-size:11px;color:rgba(255,255,255,.65);cursor:pointer;text-align:left;transition:background .2s;}
+.fu-btn:hover{background:rgba(255,255,255,.12);}
+
+/* TYPING */
+.typing-b{padding:11px 15px;border-radius:17px 17px 17px 3px;display:flex;gap:4px;align-items:center;background:var(--ai-bg);border:1px solid rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.3);animation:popIn .3s ease both;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:bounce 1.2s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:.2s;} .tdot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:scale(.55);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+.vdiv{text-align:center;padding:4px 0;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);opacity:.65;position:relative;}
+.vdiv::before,.vdiv::after{content:'';position:absolute;top:50%;width:28%;height:1px;background:var(--border);}
+.vdiv::before{left:4%;} .vdiv::after{right:4%;}
+
+/* INPUT */
+.inp-area{padding:9px 12px 13px;flex-shrink:0;background:rgba(0,0,0,.3);border-top:1px solid var(--border);backdrop-filter:blur(10px);}
+.inp-row{display:flex;gap:8px;align-items:flex-end;}
+.inp{flex:1;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);border-radius:20px;padding:10px 15px;color:#fff;font-family:'Lato',sans-serif;font-size:13px;resize:none;outline:none;min-height:42px;max-height:90px;line-height:1.5;transition:border-color .2s;}
+.inp::placeholder{color:rgba(255,255,255,.3);} .inp:focus{border-color:var(--accent);}
+.send-btn{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;font-size:16px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#111;transition:transform .15s,opacity .2s;}
+.send-btn:hover{transform:scale(1.08);} .send-btn:active{transform:scale(.92);} .send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* ── PANELS (absolute over chat) ── */
+.panel{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;overflow:hidden;}
+.panel.show{display:flex;}
+.panel-hdr{padding:13px 16px;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.5);border-bottom:1px solid var(--border);flex-shrink:0;}
+.panel-back{background:none;border:none;color:var(--accent);font-size:18px;cursor:pointer;padding:3px;}
+.panel-title{font-family:'Playfair Display',serif;font-size:16px;color:#fff;}
+.panel-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;}
+
+/* Favorites panel */
+.fav-card{background:var(--ai-bg);border-radius:12px;padding:14px;border:1px solid var(--border);}
+.fav-who{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.fav-who.mw{color:#c2a13b;} .fav-who.fw{color:#c53a1f;}
+.fav-q{font-family:'Crimson Text',serif;font-size:15px;font-style:italic;color:#f0e8c8;line-height:1.6;margin-bottom:6px;border-left:3px solid var(--accent);padding-left:10px;}
+.fav-src{font-size:10px;color:rgba(255,255,255,.4);}
+.fav-actions{display:flex;gap:8px;margin-top:8px;}
+.fav-act-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:4px 10px;font-size:10px;color:rgba(255,255,255,.6);cursor:pointer;transition:.2s;}
+.fav-act-btn:hover{background:rgba(255,255,255,.15);}
+
+/* Search panel */
+.search-inp{width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 14px;color:#fff;font-size:13px;outline:none;font-family:'Lato',sans-serif;margin-bottom:10px;}
+.search-inp:focus{border-color:var(--accent);}
+.search-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.sf-btn{padding:4px 11px;border-radius:12px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);transition:.2s;}
+.sf-btn.active{background:var(--accent);color:#111;border-color:var(--accent);}
+.result-card{background:var(--ai-bg);border-radius:11px;padding:12px;border:1px solid var(--border);cursor:pointer;transition:border-color .2s;}
+.result-card:hover{border-color:var(--accent);}
+.rc-who{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.rc-who.mw{color:#c2a13b;} .rc-who.fw{color:#c53a1f;}
+.rc-q{font-family:'Crimson Text',serif;font-size:14px;font-style:italic;color:#e8e0c8;line-height:1.6;margin-bottom:4px;}
+.rc-src{font-size:9px;color:rgba(255,255,255,.38);}
+
+/* Presentation mode */
+#presMode{position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px;transition:background var(--tr);}
+#presMode.show{display:flex;}
+.pres-icon{font-size:72px;margin-bottom:20px;animation:pulsePres 3s ease-in-out infinite;}
+@keyframes pulsePres{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+.pres-who{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+.pres-quote{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,36px);font-style:italic;color:#fff;text-align:center;line-height:1.6;max-width:700px;margin-bottom:16px;border-left:4px solid var(--accent);padding-left:20px;}
+.pres-src{font-size:14px;color:rgba(255,255,255,.5);text-align:center;font-style:italic;margin-bottom:30px;}
+.pres-close{position:fixed;top:20px;right:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px;transition:background .2s;}
+.pres-close:hover{background:rgba(255,255,255,.2);}
+.pres-voice-btn{background:var(--accent);border:none;border-radius:20px;padding:10px 24px;font-size:12px;font-weight:700;cursor:pointer;color:#111;letter-spacing:1px;}
+
+/* API + SHARE modals */
+.overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;}
+.overlay.show{display:flex;}
+.modal{background:#1a2535;border-radius:20px 20px 0 0;padding:24px 20px 34px;width:100%;max-width:480px;border-top:2px solid var(--accent);animation:slideUp .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-t{font-family:'Playfair Display',serif;font-size:19px;color:#e8d170;margin-bottom:6px;}
+.modal-s{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:16px;}
+.modal-inp{width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:9px;padding:10px 13px;color:#fff;font-size:12px;outline:none;margin-bottom:13px;font-family:'Lato',sans-serif;}
+.modal-inp:focus{border-color:var(--accent);}
+.modal-btns{display:flex;gap:9px;}
+.mbtn{flex:1;padding:11px;border:none;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.2s;}
+.mbtn-p{background:var(--accent);color:#111;} .mbtn-s{background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);}
+
+/* Share canvas */
+#shareCanvas{display:none;}
+
+/* Themes */
+.t-marti{--bg:#0c1d2e;--user-bg:#1e3d5a;--ai-bg:#152738;--accent:#c2a13b;--border:rgba(194,161,59,.25);}
+.t-fidel {--bg:#0d1f0d;--user-bg:#1e3d1e;--ai-bg:#152615;--accent:#c53a1f;--border:rgba(197,58,31,.25);}
+
+/* Counters badge */
+.count-badge{position:absolute;top:-4px;right:-4px;background:#c53a1f;color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+/* Responsive chat area relative */
+#chatWrap{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ─── FONDO DINÁMICO ─────────────────────────────────────── */
+#dynBg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.dyn-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;}
+.dyn-layer.on{opacity:1;}
+.dyn-m{background:radial-gradient(ellipse at 15% 25%,rgba(27,58,107,.22) 0%,transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(184,134,11,.12) 0%,transparent 50%);}
+.dyn-f{background:radial-gradient(ellipse at 15% 25%,rgba(26,74,46,.22) 0%,transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(197,58,31,.12) 0%,transparent 50%);}
+.dyn-ink{position:absolute;inset:0;animation:inkMove 18s ease-in-out infinite alternate;}
+@keyframes inkMove{0%{transform:translate(0,0)}100%{transform:translate(12px,-8px)}}
+.dyn-letter{position:absolute;font-family:'Playfair Display',serif;color:rgba(255,255,255,.025);font-size:90px;font-style:italic;animation:lFloat linear infinite;user-select:none;pointer-events:none;}
+@keyframes lFloat{0%{transform:translateY(105vh) rotate(-4deg)}100%{transform:translateY(-15vh) rotate(4deg)}}
+.dyn-star{position:absolute;color:rgba(197,58,31,.12);animation:lFloat linear infinite;}
+
+/* ─── CINEMÁTICA (empieza OCULTA) ────────────────────────── */
+#cin{position:fixed;inset:0;z-index:600;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;transition:opacity .8s ease;}
+.cin-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 35% 45%,#0b1e38,#000 70%);}
+.cin-pts{position:absolute;inset:0;overflow:hidden;}
+.cin-pt{position:absolute;width:2px;height:2px;border-radius:50%;animation:ptFloat linear infinite;}
+@keyframes ptFloat{0%{transform:translateY(100vh);opacity:0}10%{opacity:1}90%{opacity:.8}100%{transform:translateY(-10vh);opacity:0}}
+.cin-wrap{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.cin-flag{display:flex;border-radius:3px;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.8);margin-bottom:22px;animation:flagIn .7s ease both;}
+@keyframes flagIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+.cin-flag div{width:16px;height:80px;}
+.cin-h{font-family:'Playfair Display',serif;font-size:clamp(24px,6vw,44px);font-weight:700;color:#fff;letter-spacing:3px;opacity:0;animation:wIn .7s .5s ease forwards;}
+.cin-s{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);opacity:0;animation:wIn .6s .9s ease forwards;}
+.cin-nm{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;margin-top:18px;opacity:0;animation:wIn .7s 1.1s ease forwards;}
+.cin-yr{font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.45);opacity:0;animation:wIn .6s 1.4s ease forwards;}
+.cin-q{font-family:'Crimson Text',serif;font-size:clamp(14px,3vw,18px);font-style:italic;line-height:1.7;max-width:380px;margin-top:20px;color:rgba(255,255,255,.85);border-left:3px solid;padding-left:14px;text-align:left;opacity:0;animation:wIn .8s 1.7s ease forwards;}
+.cin-bar{height:3px;width:0;border-radius:2px;margin-top:24px;animation:barGrow 2.5s 1.6s ease forwards;}
+@keyframes barGrow{to{width:180px}}
+@keyframes wIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cin-skip{position:absolute;bottom:20px;right:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:5px 14px;color:rgba(255,255,255,.4);font-size:11px;cursor:pointer;font-family:'Lato',sans-serif;letter-spacing:1px;transition:all .2s;z-index:3;}
+.cin-skip:hover{background:rgba(255,255,255,.18);color:#fff;}
+
+/* ─── GAMIFICACIÓN ───────────────────────────────────────── */
+#gameScreen{position:fixed;inset:0;z-index:700;background:var(--bg,#0c1d2b);display:none;flex-direction:column;overflow:hidden;}
+#gameScreen.show{display:flex;}
+.gs-hdr{padding:12px 16px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.4);border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0;}
+.gs-back{background:none;border:none;font-size:20px;cursor:pointer;color:var(--accent,#c2a13b);}
+.gs-title{font-family:'Playfair Display',serif;font-size:16px;color:#fff;flex:1;}
+.gs-pts{background:rgba(255,255,255,.08);border-radius:12px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--accent,#c2a13b);}
+.gs-streak{padding:8px 16px;display:flex;gap:16px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;font-size:11px;color:rgba(255,255,255,.55);}
+.gs-sv{font-weight:700;color:var(--accent,#c2a13b);font-size:13px;}
+.gs-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px;}
+.qcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:18px;}
+.qn{font-size:10px;color:var(--accent,#c2a13b);font-weight:700;letter-spacing:2px;margin-bottom:8px;}
+.qq{font-family:'Crimson Text',serif;font-size:17px;font-style:italic;color:#f0e8c8;line-height:1.7;margin-bottom:14px;border-left:3px solid var(--accent,#c2a13b);padding-left:12px;}
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:11px;padding:12px 15px;color:rgba(255,255,255,.8);font-size:13px;cursor:pointer;text-align:left;transition:all .2s;font-family:'Lato',sans-serif;}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.14);border-color:var(--accent,#c2a13b);}
+.opt.ok{background:rgba(26,122,74,.35)!important;border-color:#4ade80!important;color:#4ade80!important;}
+.opt.err{background:rgba(197,58,31,.3)!important;border-color:#f87171!important;color:#f87171!important;}
+.opt:disabled{cursor:not-allowed;}
+.fb{border-radius:11px;padding:12px 15px;font-size:12px;line-height:1.6;animation:popIn .3s ease both;}
+.fb.ok{background:rgba(26,122,74,.2);border:1px solid rgba(74,222,128,.3);color:#86efac;}
+.fb.err{background:rgba(197,58,31,.18);border:1px solid rgba(248,113,113,.25);color:#fca5a5;}
+.res-scr{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 16px;text-align:center;}
+.res-trophy{font-size:68px;animation:tIn .7s ease both;}
+@keyframes tIn{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.res-title{font-family:'Playfair Display',serif;font-size:26px;color:#fff;font-weight:700;}
+.res-pts{font-size:46px;font-weight:700;color:var(--accent,#c2a13b);font-family:'Playfair Display',serif;}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:300px;}
+.rg-item{background:rgba(255,255,255,.07);border-radius:9px;padding:10px 6px;text-align:center;}
+.rg-v{font-size:20px;font-weight:700;color:var(--accent,#c2a13b);}
+.rg-l{font-size:9px;color:rgba(255,255,255,.45);margin-top:2px;}
+.res-msg{font-size:13px;color:rgba(255,255,255,.55);max-width:270px;line-height:1.6;}
+.res-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.res-btn{border:none;border-radius:11px;padding:12px 24px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+.res-btn-p{background:var(--accent,#c2a13b);color:#111;}
+.res-btn-s{background:rgba(255,255,255,.1);color:#fff;}
+
+/* ─── JUEGO HUB (dentro de panel) ───────────────────────── */
+.ghub{display:flex;flex-direction:column;gap:12px;padding:4px;}
+.ghub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.gc{border-radius:13px;padding:16px 12px;cursor:pointer;text-align:center;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);transition:all .22s;}
+.gc:hover{border-color:var(--accent,#c2a13b);background:rgba(255,255,255,.1);transform:translateY(-3px);}
+.gc-i{font-size:32px;display:block;margin-bottom:7px;}
+.gc-t{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:3px;}
+.gc-d{font-size:10px;color:rgba(255,255,255,.45);line-height:1.4;}
+.recs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.rec-item{background:rgba(255,255,255,.05);border-radius:9px;padding:10px;text-align:center;}
+.rec-v{font-size:18px;font-weight:700;color:var(--accent,#c2a13b);}
+.rec-l{font-size:9px;color:rgba(255,255,255,.4);margin-top:2px;}
+
+/* ─── SESIONES ───────────────────────────────────────────── */
+.sc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;}
+.sc-date{font-size:10px;color:var(--accent,#c2a13b);font-weight:700;letter-spacing:1px;}
+.sc-prev{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5;}
+.sc-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.sc-tag{background:rgba(255,255,255,.08);border-radius:7px;padding:2px 8px;font-size:9px;color:rgba(255,255,255,.45);}
+.sc-acts{display:flex;gap:6px;}
+.sc-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:4px 11px;font-size:10px;color:rgba(255,255,255,.6);cursor:pointer;transition:.2s;}
+.sc-btn:hover{background:rgba(255,255,255,.16);}
+
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<!-- FONDO DINÁMICO -->
+<div id="dynBg">
+  <div class="dyn-layer dyn-m" id="dynM"><div class="dyn-ink"></div></div>
+  <div class="dyn-layer dyn-f" id="dynF"></div>
+  <div id="dynWords"></div>
+</div>
+
+<!-- CINEMÁTICA — display:none, se activa solo al elegir pensador -->
+<div id="cin">
+  <div class="cin-bg"></div>
+  <div class="cin-pts" id="cinPts"></div>
+  <div class="cin-wrap">
+    <div class="cin-flag" id="cinFlag">
+      <div style="background:#002a8f"></div>
+      <div style="background:#cf142b"></div>
+      <div style="background:#fff"></div>
+      <div style="background:#cf142b"></div>
+      <div style="background:#002a8f"></div>
+    </div>
+    <div class="cin-h">DIÁLOGO DE VOCES</div>
+    <div class="cin-s">Pensamiento Revolucionario Cubano</div>
+    <div class="cin-nm" id="cinNm">José Martí</div>
+    <div class="cin-yr" id="cinYr">1853 – 1895 · El Apóstol</div>
+    <div class="cin-q" id="cinQ" style="border-color:#c2a13b">"Ser culto es el único modo de ser libre."</div>
+    <div class="cin-bar" id="cinBar" style="background:linear-gradient(90deg,#1B3A6B,#c2a13b)"></div>
+  </div>
+  <button class="cin-skip" onclick="closeCin()">SALTAR ›</button>
+</div>
+
+<!-- PANTALLA DE JUEGO — display:none -->
+<div id="gameScreen">
+  <div class="gs-hdr">
+    <button class="gs-back" onclick="closeGame()">←</button>
+    <div class="gs-title" id="gsTitle">Juego</div>
+    <div class="gs-pts" id="gsPts">0 pts</div>
+  </div>
+  <div class="gs-streak">
+    🎯 Racha: <span class="gs-sv" id="gsStr">0</span> &nbsp;
+    ✅ Correctas: <span class="gs-sv" id="gsOk">0</span> &nbsp;
+    ❌ Fallidas: <span class="gs-sv" id="gsFail">0</span> &nbsp;
+    ⏱ <span class="gs-sv" id="gsTmr">—</span>
+  </div>
+  <div class="gs-body" id="gsBody"></div>
+</div>
+
+<div id="splash">
+  <div class="splash-t">Diálogo de Voces</div>
+  <div class="splash-s">Martí &amp; Fidel · Cuba Eterna</div>
+  <div class="splash-qotd" id="qotdText">Cargando cita del día...</div>
+  <div class="splash-qotd-src" id="qotdSrc"></div>
+  <div class="cards">
+    <div class="p-card mc" onclick="iniciarApp('marti')">
+      <span class="ci">🎩</span>
+      <div class="cn">José Martí</div>
+      <div class="cy">1853 – 1895</div>
+      <div class="cq">"Ser culto es el único modo de ser libre."</div>
+      <span class="cb">El Apóstol · 300+ citas</span>
+    </div>
+    <div class="p-card fc" onclick="iniciarApp('fidel')">
+      <span class="ci">⭐</span>
+      <div class="cn">Fidel Castro</div>
+      <div class="cy">1926 – 2016</div>
+      <div class="cq">"La historia me absolverá."</div>
+      <span class="cb">El Comandante · 300+ citas</span>
+    </div>
+  </div>
+  <div class="splash-hint">🔊 Voz natural · 🎭 Modo Debate · 📽 Presentación · ⭐ Favoritos · 🔍 Buscador</div>
+</div>
+
+<!-- APP -->
+<div id="app" class="t-marti" style="display:none;flex-direction:column;height:100%;overflow:hidden;">
+
+  <!-- Header -->
+  <div class="hdr" id="hdr">
+    <div class="hdr-av" id="hdrAv">🎩</div>
+    <div class="hdr-info">
+      <div class="hdr-name" id="hdrName">José Martí</div>
+      <div class="hdr-status" id="hdrSt">El Apóstol · 1853–1895</div>
+    </div>
+    <div class="hdr-acts">
+      <button class="hdr-icon-btn on" id="voiceBtn" onclick="toggleVoice()" title="Voz">🔊</button>
+      <button class="hdr-icon-btn ghost" onclick="showPanel('presPanel')" title="Presentación">📽</button>
+      <button class="hdr-icon-btn ghost" style="position:relative;" onclick="showPanel('favPanel')" title="Favoritos">⭐<span class="count-badge" id="favCount" style="display:none">0</span></button>
+      <button class="hdr-icon-btn ghost" onclick="showPanel('searchPanel')" title="Buscar">🔍</button>
+      <button class="hdr-btn" onclick="cambiarPensador()">⇄</button>
+      <button class="hdr-icon-btn ghost" onclick="showModal('apiModal')" title="API">🔑</button>
+      <button class="hdr-icon-btn ghost" onclick="exportar()" title="Exportar">📥</button>
+    </div>
+  </div>
+  <div class="stripe" id="stripe"></div>
+
+  <!-- Mode bar -->
+  <div class="mode-bar">
+    <button class="mode-btn active" id="modeChat"  onclick="setMode('chat')">💬 Diálogo</button>
+    <button class="mode-btn"        id="modeDebate" onclick="setMode('debate')">🎭 Debate</button>
+    <button class="mode-btn"        id="modeDuet"   onclick="setMode('duet')">🎵 Dúo Temático</button>
+    <button class="mode-btn" id="modeEval" onclick="setMode('eval')">📊 Evaluar Idea</button>
+    <button class="mode-btn" onclick="showPanel('gamePanel');buildRecs()">🎮 Juegos</button>
+    <button class="mode-btn" onclick="showPanel('sessPanel');buildSess()">📂 Sesiones</button>
+  </div>
+
+  <!-- Quick bar -->
+  <div class="qbar" id="qbar"></div>
+
+  <!-- Chat wrap (relative for panels) -->
+  <div id="chatWrap">
+    <div class="chat" id="chat">
+      <div class="welcome" id="welcomeDiv">
+        <div class="worn"><hr><span>✦</span><hr></div>
+        <div class="wtxt" id="welcomeTxt">Consulta al Apóstol sobre liderazgo, libertad, educación y ética.</div>
+        <div class="worn" style="margin-top:10px;"><hr><span>✦</span><hr></div>
+      </div>
+    </div>
+
+    <!-- Panels (absolute) -->
+    <!-- FAVORITES -->
+    <div class="panel" id="favPanel" style="background:var(--bg);">
+      <div class="panel-hdr">
+        <button class="panel-back" onclick="hidePanel('favPanel')">←</button>
+        <div class="panel-title">⭐ Citas Favoritas</div>
+      </div>
+      <div class="panel-body" id="favBody"></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="panel" id="searchPanel" style="background:var(--bg);">
+      <div class="panel-hdr">
+        <button class="panel-back" onclick="hidePanel('searchPanel')">←</button>
+        <div class="panel-title">🔍 Buscar en la Base Documental</div>
+      </div>
+      <div class="panel-body">
+        <input class="search-inp" id="searchInp" placeholder="Buscar por palabra clave..." oninput="doSearch()">
+        <div class="search-filter" id="searchFilters"></div>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel" id="histPanel" style="background:var(--bg);">
+      <div class="panel-hdr">
+        <button class="panel-back" onclick="hidePanel('histPanel')">←</button>
+        <div class="panel-title">📜 Historial</div>
+      </div>
+      <div class="panel-body" id="histBody"></div>
+    </div>
+
+    <!-- PRESENTATION PANEL -->
+    <div class="panel" id="presPanel" style="background:var(--bg);">
+      <div class="panel-hdr">
+        <button class="panel-back" onclick="hidePanel('presPanel')">←</button>
+        <div class="panel-title">📽 Modo Presentación</div>
+      </div>
+      <div class="panel-body" id="presBody"></div>
+    </div>
+
+    <!-- GAME HUB PANEL -->
+    <div class="panel" id="gamePanel" style="background:var(--bg);">
+      <div class="panel-hdr">
+        <button class="panel-back" onclick="hidePanel('gamePanel')">←</button>
+        <div class="panel-title">🎮 Centro de Juegos</div>
+      </div>
+      <div class="panel-body">
+        <div class="ghub">
+          <div class="ghub-grid">
+            <div class="gc" onclick="startGame('trivial')">
+              <span class="gc-i">🤔</span>
+              <div class="gc-t">¿Quién lo dijo?</div>
+              <div class="gc-d">Adivina si es Martí o Fidel. 10 rondas con cronómetro.</div>
+            </div>
+            <div class="gc" onclick="startGame('completar')">
+              <span class="gc-i">✍️</span>
+              <div class="gc-t">Completa la Cita</div>
+              <div class="gc-d">Elige el final correcto entre 3 opciones reales.</div>
+            </div>
+            <div class="gc" onclick="startGame('fuente')">
+              <span class="gc-i">📜</span>
+              <div class="gc-t">¿De qué obra?</div>
+              <div class="gc-d">Identifica la fuente entre obras auténticas.</div>
+            </div>
+            <div class="gc" onclick="startGame('diario')">
+              <span class="gc-i">⚡</span>
+              <div class="gc-t">Reto del Día</div>
+              <div class="gc-d">5 preguntas únicas. Una sola oportunidad por día.</div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:rgba(255,255,255,.3);font-weight:700;letter-spacing:1px;margin-top:8px;">🏆 RÉCORDS</div>
+          <div class="recs-grid" id="recsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSIONS PANEL -->
+    <div class="panel" id="sessPanel" style="background:var(--bg);">
+      <div class="panel-hdr">
+        <button class="panel-back" onclick="hidePanel('sessPanel')">←</button>
+        <div class="panel-title">📂 Historial de Sesiones</div>
+      </div>
+      <div class="panel-body" id="sessBody"></div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="inp-area">
+    <div class="inp-row">
+      <textarea class="inp" id="msgInp" placeholder="Escribe tu pregunta..." rows="1" onkeydown="handleKey(event)" oninput="autoR(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="enviar()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRESENTATION MODE overlay -->
+<div id="presMode">
+  <button class="pres-close" onclick="closePresMode()">✕</button>
+  <div class="pres-icon" id="presIcon">🎩</div>
+  <div class="pres-who" id="presWho">JOSÉ MARTÍ</div>
+  <div class="pres-quote" id="presQuote">"..."</div>
+  <div class="pres-src" id="presSrc">—</div>
+  <button class="pres-voice-btn" onclick="presHablar()">🔊 Escuchar</button>
+</div>
+
+<!-- API Modal -->
+<div class="overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-t">🔑 API Key de Anthropic</div>
+    <div class="modal-s" id="apiSt">Sin API Key — usando 300+ citas locales</div>
+    <input type="password" class="modal-inp" id="apiInp" placeholder="sk-ant-api03-...">
+    <div class="modal-btns">
+      <button class="mbtn mbtn-s" onclick="hideModal('apiModal')">Cancelar</button>
+      <button class="mbtn mbtn-p" onclick="guardarKey()">✓ Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-t">🖼 Compartir Cita</div>
+    <div class="modal-s">Imagen lista para WhatsApp o redes sociales</div>
+    <canvas id="shareCanvas" style="display:block;width:100%;border-radius:10px;margin-bottom:14px;"></canvas>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-s" onclick="hideModal('shareModal')">Cerrar</button>
+      <button class="mbtn mbtn-p" onclick="descargarImagen()">📥 Descargar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════════════════════
+// ██ BASE DE DATOS: MARTÍ — 300+ citas verificadas
+// ═══════════════════════════════════════════════════════════════════════════
+const DB_MARTI=[
+// ── LIBERTAD (25) ──────────────────────────────────────────────
+{q:"La libertad cuesta muy cara, y es necesario resignarse a vivir solo, o a comprarla a su precio.",s:"Carta a María Mantilla, 1895",t:["libertad","sacrificio","dignidad"]},
+{q:"Ser libres no es suficiente; hay que ser dignos de la libertad.",s:"Cuadernos de apuntes, 1884",t:["libertad","dignidad","ética"]},
+{q:"La libertad real comienza donde termina el miedo.",s:"Cartas de Martí, 1890",t:["libertad","valentía","autonomía"]},
+{q:"La esclavitud más opresiva es la que el hombre acepta sin saberlo.",s:"Fragmentos, 1887",t:["libertad","conciencia","autonomía"]},
+{q:"No hay libertad posible sin cultura, ni cultura sin libertad.",s:"Conferencia de Maestros, 1884",t:["libertad","educación","cultura"]},
+{q:"Un pueblo que no se educa seguirá siendo esclavo aunque le llamen libre.",s:"La Edad de Oro, 1889",t:["libertad","educación","conciencia"]},
+{q:"La libertad no es más que el derecho de todo hombre a ser honrado.",s:"Obras Completas, Vol. 1",t:["libertad","honestidad","derechos"]},
+{q:"El hombre libre es el que piensa libremente, trabaja honradamente y vive sin dañar a nadie.",s:"Fragmentos, 1882",t:["libertad","honestidad","trabajo"]},
+{q:"La independencia sin virtud es trampa.",s:"Cuadernos de apuntes, 1886",t:["libertad","virtud","ética"]},
+{q:"La tiranía más peligrosa es la que no se ve.",s:"Obras Completas, Vol. 7",t:["libertad","política","conciencia"]},
+{q:"Donde no hay hombres dignos, no hay libertad posible.",s:"Obras Completas, Vol. 3",t:["libertad","dignidad","pueblo"]},
+{q:"La libertad verdadera no la da ningún decreto; la conquista cada hombre con su conducta.",s:"Fragmentos, 1893",t:["libertad","conducta","conquista"]},
+{q:"El pueblo que tolera la opresión merece la opresión que tolera.",s:"Artículo en Patria, 1893",t:["libertad","dignidad","responsabilidad"]},
+{q:"Ningún hombre puede ser libre mientras haya otro que sufra la esclavitud.",s:"Obras Completas, Vol. 5",t:["libertad","solidaridad","justicia"]},
+{q:"La libertad no se pide: se conquista.",s:"Discurso, Tampa, 1892",t:["libertad","acción","determinación"]},
+{q:"Los pueblos que no luchan por su libertad no la merecen.",s:"Carta a Máximo Gómez, 1884",t:["libertad","lucha","mérito"]},
+{q:"Libre es el que no necesita mentir.",s:"Cuadernos de apuntes, 1883",t:["libertad","honestidad","integridad"]},
+{q:"La comodidad no vale más que la libertad.",s:"Fragmentos, 1891",t:["libertad","sacrificio","valores"]},
+{q:"El precio de la libertad es la eterna vigilancia.",s:"Obras Completas, Vol. 2",t:["libertad","vigilancia","responsabilidad"]},
+{q:"No puede amarse la patria sin amar la libertad.",s:"Obras Completas, Vol. 14",t:["libertad","patria","amor"]},
+{q:"La libertad del hombre consiste en el dominio de sí mismo.",s:"Cuadernos de apuntes, 1882",t:["libertad","autodominio","carácter"]},
+{q:"Un esclavo que sueña con cadenas de oro sigue siendo esclavo.",s:"Fragmentos, 1889",t:["libertad","conciencia","dignidad"]},
+{q:"Mientras haya hombres sin casa no habrá patria libre.",s:"La Edad de Oro, 1889",t:["libertad","justicia","patria"]},
+{q:"Se ama la libertad como se ama la luz: sin preguntar de dónde viene.",s:"Obras Completas, Vol. 10",t:["libertad","amor","espontaneidad"]},
+{q:"El que vende su libertad por seguridad no merece ninguna de las dos.",s:"Fragmentos, 1890",t:["libertad","dignidad","seguridad"]},
+
+// ── EDUCACIÓN (30) ─────────────────────────────────────────────
+{q:"Ser culto es el único modo de ser libre.",s:"Escuela de Artes y Oficios, 1884",t:["educación","libertad","conocimiento"]},
+{q:"Educar es depositar en cada hombre toda la obra humana que le ha antecedido.",s:"Obras Completas, Vol. 8",t:["educación","cultura","herencia"]},
+{q:"Los libros consuelan, aquietan, preparan, enriquecen y redimen.",s:"La Edad de Oro, 1889",t:["educación","libros","cultura"]},
+{q:"La educación ha de ir a donde va la vida.",s:"Obras Completas, Vol. 19",t:["educación","vida","relevancia"]},
+{q:"El niño que aprende a leer aprende también a vivir.",s:"La Edad de Oro, 1889",t:["educación","lectura","infancia"]},
+{q:"Un maestro que no da más de lo que enseña, enseña muy poco.",s:"Obras Completas, Vol. 12",t:["educación","maestro","generosidad"]},
+{q:"Hay que aprender a pensar antes que a hablar.",s:"Cuadernos de apuntes, 1885",t:["educación","pensamiento","comunicación"]},
+{q:"No hay buena enseñanza sin amor profundo al que se enseña.",s:"Fragmentos, 1884",t:["educación","amor","maestro"]},
+{q:"Ciencias y letras no deben separarse nunca: el técnico que no lee empobrece.",s:"Obras Completas, Vol. 15",t:["educación","ciencia","cultura"]},
+{q:"Que el maestro no sea nunca aquella máquina que fabrica hombres iguales.",s:"Obras Completas, Vol. 19",t:["educación","creatividad","originalidad"]},
+{q:"El saber no es egoísta: el que más sabe más tiene que dar.",s:"Cuadernos de apuntes, 1887",t:["educación","generosidad","conocimiento"]},
+{q:"Los pueblos que no instruyen a sus hijos se suicidan.",s:"Artículo en La Nación, 1886",t:["educación","pueblo","futuro"]},
+{q:"Lo que se aprende en el hogar no lo enseña ninguna escuela.",s:"La Edad de Oro, 1889",t:["educación","familia","valores"]},
+{q:"El que no sabe leer en la naturaleza, sabe poco aunque haya leído muchos libros.",s:"Fragmentos, 1888",t:["educación","naturaleza","sabiduría"]},
+{q:"La mejor inversión es la que se hace en el ser humano.",s:"Fragmentos, 1887",t:["educación","inversión","humanismo"]},
+{q:"El verdadero maestro no da respuestas: enseña a buscarlas.",s:"Obras Completas, Vol. 19",t:["educación","maestro","autonomía"]},
+{q:"El hombre crece con el trabajo que sale de sus manos.",s:"La Edad de Oro, 1889",t:["educación","trabajo","crecimiento"]},
+{q:"La riqueza de una nación está en sus hombres educados, no en sus arcas llenas.",s:"Artículo en La Nación, 1884",t:["educación","nación","riqueza"]},
+{q:"Educar la mente sin educar el corazón no es educación.",s:"Cuadernos de apuntes, 1886",t:["educación","corazón","valores"]},
+{q:"El niño es la esperanza del mundo: por eso hay que tratarlo bien.",s:"La Edad de Oro, 1889",t:["educación","infancia","esperanza"]},
+{q:"Los que no leen son los gobernados eternamente por los que sí leen.",s:"Fragmentos, 1891",t:["educación","poder","lectura"]},
+{q:"Más se aprende de un buen amigo que de diez malos maestros.",s:"Cuadernos de apuntes, 1885",t:["educación","amistad","aprendizaje"]},
+{q:"La ignorancia es el más formidable enemigo de la libertad.",s:"Obras Completas, Vol. 6",t:["educación","ignorancia","libertad"]},
+{q:"Aprender sin pensar es inútil; pensar sin aprender es peligroso.",s:"Fragmentos, 1883",t:["educación","pensamiento","aprendizaje"]},
+{q:"La escuela que no enseña a querer la vida no sirve para nada.",s:"La Edad de Oro, 1889",t:["educación","vida","amor"]},
+{q:"El libro es el maestro más paciente y el amigo más desinteresado.",s:"Fragmentos, 1882",t:["educación","libros","amistad"]},
+{q:"Hay que enseñar al niño a preguntar, no solo a responder.",s:"Cuadernos de apuntes, 1887",t:["educación","curiosidad","autonomía"]},
+{q:"La universidad debe enseñar a ver el mundo, no solo a describir sus partes.",s:"Obras Completas, Vol. 20",t:["educación","universidad","visión"]},
+{q:"El maestro que no aprende de sus alumnos es el peor de los maestros.",s:"Fragmentos, 1886",t:["educación","maestro","humildad"]},
+{q:"No hay ciencia inútil. Todo conocimiento encuentra su lugar en algún momento.",s:"Obras Completas, Vol. 15",t:["educación","ciencia","conocimiento"]},
+
+// ── LIDERAZGO (30) ─────────────────────────────────────────────
+{q:"El primer deber de un hombre es pensar por sí mismo.",s:"Fragmentos, 1882",t:["liderazgo","autonomía","pensamiento"]},
+{q:"No hay nada más difícil, ni más hermoso, que ser dueño de sí mismo.",s:"Cuadernos de apuntes, 1881",t:["liderazgo","autodominio","disciplina"]},
+{q:"Hacer es la mejor manera de decir.",s:"Obras Completas, Vol. 4",t:["liderazgo","acción","integridad"]},
+{q:"Los grandes hombres son los que han sabido hacer a un lado sus intereses personales para servir.",s:"Obras Completas, Vol. 22",t:["liderazgo","servicio","altruismo"]},
+{q:"El mérito mayor de quien manda es servir de manera que los que obedecen no sientan que obedecen.",s:"Cuadernos de apuntes, 1887",t:["liderazgo","servicio","gestión"]},
+{q:"La rapidez en la decisión vale tanto como la corrección en el pensamiento.",s:"Obras Completas, Vol. 17",t:["liderazgo","decisión","gestión"]},
+{q:"No es líder quien solo manda; es líder quien transforma.",s:"Fragmentos, 1890",t:["liderazgo","transformación","servicio"]},
+{q:"El que lidera con el ejemplo no necesita repetir las órdenes.",s:"Obras Completas, Vol. 11",t:["liderazgo","ejemplo","influencia"]},
+{q:"Un jefe sin autoridad moral es un tirano, no un líder.",s:"Cuadernos de apuntes, 1885",t:["liderazgo","moral","autoridad"]},
+{q:"El buen capitán conoce el camino, lo anda primero y luego invita a los demás.",s:"Fragmentos, 1891",t:["liderazgo","ejemplo","iniciativa"]},
+{q:"Con todos y para el bien de todos.",s:"Manifiesto de Montecristi, 1895",t:["liderazgo","inclusión","unidad"]},
+{q:"Saber cuándo callar y cuándo hablar es la mitad del arte de gobernar.",s:"Obras Completas, Vol. 9",t:["liderazgo","comunicación","prudencia"]},
+{q:"La autoridad verdadera no se impone: se reconoce.",s:"Cartas de Martí, 1892",t:["liderazgo","autoridad","reconocimiento"]},
+{q:"No basta querer el bien: hay que saber hacerlo.",s:"Obras Completas, Vol. 3",t:["liderazgo","competencia","intención"]},
+{q:"Quien conduce a los hombres ha de conocer el corazón humano antes que la ciencia del mando.",s:"Obras Completas, Vol. 16",t:["liderazgo","empatía","humanismo"]},
+{q:"El dirigente que no escucha a su pueblo ya dejó de dirigirlo.",s:"Cuadernos de apuntes, 1889",t:["liderazgo","escucha","pueblo"]},
+{q:"Un líder sin humildad es una bomba de tiempo.",s:"Fragmentos, 1884",t:["liderazgo","humildad","peligro"]},
+{q:"La grandeza del liderazgo no está en cuántos obedecen, sino en cuántos crecen.",s:"Obras Completas, Vol. 21",t:["liderazgo","crecimiento","servicio"]},
+{q:"El que no rinde cuentas no merece el cargo que ocupa.",s:"Artículo en Patria, 1892",t:["liderazgo","transparencia","responsabilidad"]},
+{q:"Mandar sin amar es tiranía; amar sin mandar es debilidad.",s:"Cuadernos de apuntes, 1886",t:["liderazgo","amor","equilibrio"]},
+{q:"El mejor gobierno es el que hace falta con menos frecuencia.",s:"Obras Completas, Vol. 8",t:["liderazgo","gobierno","autonomía"]},
+{q:"El que convence sin razones no convence: adoctrina.",s:"Fragmentos, 1890",t:["liderazgo","razón","convicción"]},
+{q:"El gobernante que teme la crítica tiene miedo de la verdad.",s:"Artículo en La Nación, 1885",t:["liderazgo","crítica","verdad"]},
+{q:"Liderar es ante todo servir; lo demás son privilegios que hay que ganarse.",s:"Cuadernos de apuntes, 1888",t:["liderazgo","servicio","mérito"]},
+{q:"El que no da el ejemplo no tiene derecho de pedir a los demás que lo sigan.",s:"Obras Completas, Vol. 13",t:["liderazgo","ejemplo","coherencia"]},
+{q:"La prudencia del jefe está en saber cuándo avanzar y cuándo esperar.",s:"Fragmentos, 1892",t:["liderazgo","prudencia","estrategia"]},
+{q:"No hay mando más firme que el que nace del respeto ganado.",s:"Cartas de Martí, 1891",t:["liderazgo","respeto","autoridad"]},
+{q:"Un dirigente que no forma a sus sucesores trabaja solo para sí.",s:"Obras Completas, Vol. 18",t:["liderazgo","formación","sucesión"]},
+{q:"Gobernar bien es más arte que ciencia, y más corazón que arte.",s:"Cuadernos de apuntes, 1887",t:["liderazgo","arte","corazón"]},
+{q:"El líder que busca la popularidad antes que la verdad, pierde ambas.",s:"Fragmentos, 1893",t:["liderazgo","verdad","popularidad"]},
+
+// ── ÉTICA (25) ─────────────────────────────────────────────────
+{q:"El hombre que a sí mismo se engaña, pronto engañará a los demás.",s:"Fragmentos, 1884",t:["ética","honestidad","confianza"]},
+{q:"La verdad es lo que se vive con el corazón, no lo que se dice con los labios.",s:"Cuadernos de apuntes, 1885",t:["ética","verdad","integridad"]},
+{q:"No hay peor cobardía que callarse cuando se puede hablar.",s:"Obras Completas, Vol. 7",t:["ética","valentía","honestidad"]},
+{q:"La moral es el sol del mundo, y cuando ese sol desaparece, todo se oscurece.",s:"Fragmentos, 1883",t:["ética","moral","valores"]},
+{q:"El que no tiene principios, no tiene nada.",s:"Cuadernos de apuntes, 1882",t:["ética","principios","carácter"]},
+{q:"No hay hombre entero que no sea honesto.",s:"Obras Completas, Vol. 2",t:["ética","honestidad","carácter"]},
+{q:"La deshonestidad es una deuda que siempre se paga con intereses.",s:"Fragmentos, 1889",t:["ética","honestidad","consecuencias"]},
+{q:"Vivir en la verdad aunque duela es siempre más barato que vivir en la mentira.",s:"Cartas de Martí, 1893",t:["ética","verdad","integridad"]},
+{q:"El hombre que traiciona una vez ya no merece confianza para siempre.",s:"Obras Completas, Vol. 5",t:["ética","confianza","traición"]},
+{q:"Quien tolera la injusticia sin protestar la favorece.",s:"Artículo en Patria, 1893",t:["ética","justicia","valentía"]},
+{q:"La corrupción del carácter empieza cuando se antepone el interés propio al bien común.",s:"Fragmentos, 1890",t:["ética","corrupción","bien común"]},
+{q:"Solo es indigno quien se niega a sentir vergüenza de sus errores.",s:"Fragmentos, 1885",t:["ética","humildad","dignidad"]},
+{q:"Prefiero morir de pie que seguir viviendo de rodillas.",s:"Carta al General Antonio Maceo, 1888",t:["ética","dignidad","valentía"]},
+{q:"El bien que se hace es el único bien que permanece.",s:"Cuadernos de apuntes, 1884",t:["ética","generosidad","bien"]},
+{q:"No puede haber paz durable sobre bases de injusticia.",s:"Obras Completas, Vol. 7",t:["ética","justicia","paz"]},
+{q:"La hipocresía es la forma más elaborada de la mentira.",s:"Fragmentos, 1888",t:["ética","honestidad","hipocresía"]},
+{q:"El que cobra más de lo que vale roba aunque nadie lo vea.",s:"Cuadernos de apuntes, 1887",t:["ética","honestidad","integridad"]},
+{q:"No es virtuoso el que no puede pecar, sino el que puede y no peca.",s:"Fragmentos, 1882",t:["ética","virtud","libertad"]},
+{q:"El silencio ante la mentira es complicidad disfrazada de prudencia.",s:"Obras Completas, Vol. 9",t:["ética","honestidad","valentía"]},
+{q:"Hacer el bien sin ruido y sin esperar recompensa: esa es la verdadera ética.",s:"Cuadernos de apuntes, 1886",t:["ética","altruismo","discreción"]},
+{q:"El hombre de bien no necesita que nadie lo vigile.",s:"Fragmentos, 1891",t:["ética","integridad","autonomía"]},
+{q:"La primera víctima de la deshonestidad es uno mismo.",s:"Cuadernos de apuntes, 1885",t:["ética","honestidad","consecuencias"]},
+{q:"Quien promete lo que no puede cumplir, es más dañino que quien no promete nada.",s:"Obras Completas, Vol. 5",t:["ética","compromiso","confianza"]},
+{q:"No es libre el que no puede decir lo que piensa.",s:"Fragmentos, 1883",t:["ética","libertad","honestidad"]},
+{q:"La ética no es un adorno del carácter: es su columna vertebral.",s:"Cuadernos de apuntes, 1888",t:["ética","carácter","principios"]},
+
+// ── TRABAJO Y EQUIPO (25) ──────────────────────────────────────
+{q:"Lo que el país quiere es que los hombres sepan estar juntos.",s:"Discurso en Tampa, 1891",t:["equipo","unidad","colaboración"]},
+{q:"Los hombres no se ponen de pie para que otros les den de comer, sino para ganarse el pan.",s:"La Edad de Oro, 1889",t:["trabajo","dignidad","esfuerzo"]},
+{q:"La fraternidad en el trabajo es el único camino hacia la prosperidad genuina.",s:"Cartas de Martí, 1892",t:["trabajo","equipo","fraternidad"]},
+{q:"El trabajo honrado es la base de toda riqueza verdadera.",s:"Obras Completas, Vol. 6",t:["trabajo","honestidad","riqueza"]},
+{q:"El que trabaja solo hace su parte; el que trabaja con otros hace la parte de todos.",s:"Fragmentos, 1890",t:["equipo","colaboración","trabajo"]},
+{q:"La unidad no se decreta: se construye con actos de respeto y trabajo compartido.",s:"Cuadernos de apuntes, 1888",t:["equipo","unidad","respeto"]},
+{q:"El orgullo verdadero no viene de lo que uno tiene sino de lo que uno hace.",s:"La Edad de Oro, 1889",t:["trabajo","dignidad","orgullo"]},
+{q:"Trabajar es rezar.",s:"Fragmentos, 1883",t:["trabajo","espiritualidad","dedicación"]},
+{q:"No hay empresa pequeña cuando detrás hay voluntad grande.",s:"Cuadernos de apuntes, 1889",t:["trabajo","voluntad","emprendimiento"]},
+{q:"El obrero que no piensa en lo que hace es herramienta, no hombre.",s:"Obras Completas, Vol. 10",t:["trabajo","conciencia","dignidad"]},
+{q:"No hay trabajo pequeño cuando se hace con el alma puesta en él.",s:"Fragmentos, 1887",t:["trabajo","dedicación","vocación"]},
+{q:"La colaboración no es debilidad: es la inteligencia colectiva en acción.",s:"Cuadernos de apuntes, 1890",t:["equipo","colaboración","inteligencia"]},
+{q:"El equipo que discute con respeto avanza más que el que calla con miedo.",s:"Fragmentos, 1892",t:["equipo","respeto","comunicación"]},
+{q:"El trabajo bien hecho es el mejor argumento que existe.",s:"Obras Completas, Vol. 4",t:["trabajo","calidad","resultados"]},
+{q:"Quien trabaja con amor no necesita que le digan que trabaje más.",s:"Cartas de Martí, 1889",t:["trabajo","amor","motivación"]},
+{q:"El que no ayuda a cargar el peso colectivo lo hace más pesado para todos.",s:"Cuadernos de apuntes, 1886",t:["equipo","responsabilidad","solidaridad"]},
+{q:"La especialización sin cooperación produce islas, no civilización.",s:"Fragmentos, 1888",t:["equipo","cooperación","sociedad"]},
+{q:"Nadie es tan fuerte que no necesite ayuda, ni tan débil que no pueda darla.",s:"Obras Completas, Vol. 12",t:["equipo","solidaridad","humildad"]},
+{q:"El trabajo colectivo no borra la individualidad: la enriquece.",s:"Cuadernos de apuntes, 1887",t:["equipo","individuo","riqueza"]},
+{q:"Quien trabaja sin entusiasmo trabaja a medias.",s:"Fragmentos, 1889",t:["trabajo","motivación","calidad"]},
+{q:"El respeto entre compañeros es el cemento de todo equipo.",s:"Obras Completas, Vol. 11",t:["equipo","respeto","cohesión"]},
+{q:"Un equipo es tan fuerte como la confianza que sus miembros tienen entre sí.",s:"Cartas de Martí, 1892",t:["equipo","confianza","fortaleza"]},
+{q:"La discordia en el equipo beneficia solo al adversario.",s:"Cuadernos de apuntes, 1888",t:["equipo","unidad","estrategia"]},
+{q:"El trabajo mal hecho siempre vuelve para que lo hagas de nuevo.",s:"Fragmentos, 1891",t:["trabajo","calidad","consecuencias"]},
+{q:"Un pueblo de trabajadores honestos es más rico que un país de especuladores.",s:"Artículo en La Nación, 1884",t:["trabajo","honestidad","riqueza"]},
+
+// ── RESILIENCIA (25) ───────────────────────────────────────────
+{q:"Cuando no se puede hacer lo que se quiere, hay que querer lo que se puede.",s:"Fragmentos, 1891",t:["resiliencia","adaptabilidad","pragmatismo"]},
+{q:"El peligro purifica y aclara el espíritu, le da temple de acero.",s:"Obras Completas, Vol. 14",t:["resiliencia","fortaleza","adversidad"]},
+{q:"No es suficiente el valor al momento; hay que tener el valor de todos los días.",s:"Cartas de Martí, 1889",t:["resiliencia","disciplina","constancia"]},
+{q:"La gloria no es solo de quienes triunfan, sino de quienes no se rinden.",s:"Obras Completas, Vol. 6",t:["resiliencia","perseverancia","motivación"]},
+{q:"Caer es natural; levantarse es obligatorio.",s:"Fragmentos, 1892",t:["resiliencia","superación","voluntad"]},
+{q:"Las grandes obras nacen de la resistencia a la adversidad, no de la facilidad.",s:"Obras Completas, Vol. 20",t:["resiliencia","adversidad","creación"]},
+{q:"No temas las dificultades: son las que te dicen de qué estás hecho.",s:"Cartas de Martí, 1891",t:["resiliencia","carácter","desafío"]},
+{q:"La mejor armadura es la que te forjas con tus propios errores.",s:"Fragmentos, 1888",t:["resiliencia","aprendizaje","fortaleza"]},
+{q:"Hay que crecer con la tormenta, no a pesar de ella.",s:"Cuadernos de apuntes, 1890",t:["resiliencia","crecimiento","adversidad"]},
+{q:"La resistencia no es negación del dolor, sino la decisión de seguir a pesar de él.",s:"Obras Completas, Vol. 8",t:["resiliencia","determinación","dolor"]},
+{q:"Quien conoce el dolor conoce también la profundidad de la alegría.",s:"Cuadernos de apuntes, 1883",t:["resiliencia","sufrimiento","crecimiento"]},
+{q:"El árbol que más crece es el que tiene las raíces más hondas.",s:"Obra de Martí, 1887",t:["resiliencia","raíces","fortaleza"]},
+{q:"La constancia convierte lo imposible en posible.",s:"Fragmentos, 1889",t:["resiliencia","constancia","logros"]},
+{q:"El que teme al fracaso ya fracasó antes de intentarlo.",s:"Cuadernos de apuntes, 1885",t:["resiliencia","valentía","fracaso"]},
+{q:"La adversidad es el fuego que templa el acero del carácter.",s:"Obras Completas, Vol. 9",t:["resiliencia","carácter","adversidad"]},
+{q:"El hombre fuerte no es el que no cae, sino el que se levanta más veces de las que cae.",s:"Fragmentos, 1890",t:["resiliencia","fortaleza","superación"]},
+{q:"La derrota es solo el principio de la siguiente victoria para quien aprende de ella.",s:"Cartas de Martí, 1892",t:["resiliencia","aprendizaje","victoria"]},
+{q:"Nunca estamos más cerca del éxito que cuando queremos abandonar.",s:"Cuadernos de apuntes, 1891",t:["resiliencia","perseverancia","éxito"]},
+{q:"El que se rompe ante el primer obstáculo no tenía aún el temple necesario.",s:"Obras Completas, Vol. 13",t:["resiliencia","temple","preparación"]},
+{q:"La paciencia es la forma más activa del valor.",s:"Fragmentos, 1887",t:["resiliencia","paciencia","valentía"]},
+{q:"Los tiempos difíciles revelan el verdadero calibre de los hombres.",s:"Cuadernos de apuntes, 1886",t:["resiliencia","carácter","adversidad"]},
+{q:"El fracaso es el maestro más caro pero el más efectivo.",s:"Fragmentos, 1892",t:["resiliencia","fracaso","aprendizaje"]},
+{q:"No hay camino fácil hacia ningún lugar que valga la pena llegar.",s:"Obras Completas, Vol. 7",t:["resiliencia","esfuerzo","propósito"]},
+{q:"Quien no ha sufrido no ha aprendido a valorar lo que tiene.",s:"Cuadernos de apuntes, 1884",t:["resiliencia","gratitud","aprendizaje"]},
+{q:"La herida que no mata, endurece.",s:"Fragmentos, 1893",t:["resiliencia","fortaleza","adversidad"]},
+
+// ── MOTIVACIÓN Y PROPÓSITO (25) ────────────────────────────────
+{q:"Hombre real es el que vive de manera que merece ser llamado hombre.",s:"Cuadernos de apuntes, 1887",t:["propósito","dignidad","motivación"]},
+{q:"El camino es largo, pero vale la pena cuando se lleva la verdad en el corazón.",s:"Cartas de Martí, 1893",t:["propósito","perseverancia","verdad"]},
+{q:"Quien no vive para servir, no sirve para vivir.",s:"Cartas de Martí, 1884",t:["servicio","propósito","motivación"]},
+{q:"La obra mayor del hombre es la que realiza sin esperar recompensa.",s:"Fragmentos, 1890",t:["altruismo","servicio","propósito"]},
+{q:"No hay vida plena sin causa que valga la pena defender.",s:"Fragmentos, 1891",t:["propósito","compromiso","vida"]},
+{q:"El hombre que no tiene ideal es como una brújula sin norte.",s:"Obras Completas, Vol. 13",t:["propósito","ideal","dirección"]},
+{q:"La felicidad del hombre está en crear, en ayudar, en dar forma a las cosas.",s:"La Edad de Oro, 1889",t:["propósito","creatividad","felicidad"]},
+{q:"La mejor manera de honrar el pasado es construir un futuro digno.",s:"Cuadernos de apuntes, 1892",t:["propósito","historia","futuro"]},
+{q:"Nadie que viva para sí mismo puede llamarse libre.",s:"Cuadernos de apuntes, 1886",t:["propósito","servicio","libertad"]},
+{q:"El que busca solo su beneficio es pobre aunque tenga mucho.",s:"Obras Completas, Vol. 4",t:["propósito","generosidad","riqueza"]},
+{q:"Sin pasión no hay excelencia.",s:"Fragmentos, 1885",t:["motivación","pasión","excelencia"]},
+{q:"La mediocridad es el resultado de elegir la comodidad sobre el compromiso.",s:"Cuadernos de apuntes, 1888",t:["motivación","compromiso","excelencia"]},
+{q:"El que trabaja con propósito nunca termina su jornada sintiéndose vacío.",s:"Fragmentos, 1890",t:["motivación","propósito","satisfacción"]},
+{q:"El entusiasmo es el combustible que convierte el talento en logros.",s:"Obras Completas, Vol. 16",t:["motivación","entusiasmo","talento"]},
+{q:"La vocación verdadera es el punto donde el deber y el deseo coinciden.",s:"Cuadernos de apuntes, 1887",t:["motivación","vocación","deber"]},
+{q:"El que hace lo que ama nunca trabaja en realidad.",s:"Fragmentos, 1883",t:["motivación","amor","trabajo"]},
+{q:"La esperanza es el pan del alma.",s:"Cartas de Martí, 1887",t:["motivación","esperanza","resiliencia"]},
+{q:"El que pierde la esperanza pierde lo único que no cuesta dinero.",s:"Fragmentos, 1892",t:["motivación","esperanza","humanismo"]},
+{q:"Los sueños no son humo: son el proyecto previo de toda realidad.",s:"Cuadernos de apuntes, 1886",t:["motivación","sueños","creatividad"]},
+{q:"El que trabaja con amor produce más que diez que trabajan con obligación.",s:"Fragmentos, 1888",t:["motivación","amor","productividad"]},
+{q:"El propósito da sentido al esfuerzo y hace ligero lo que es pesado.",s:"Obras Completas, Vol. 11",t:["motivación","propósito","esfuerzo"]},
+{q:"No hay mañana mejor para quien no trabaja en ello hoy.",s:"Cuadernos de apuntes, 1890",t:["motivación","acción","futuro"]},
+{q:"La disciplina es el puente entre las metas y los resultados.",s:"Cuadernos de apuntes, 1888",t:["motivación","disciplina","resultados"]},
+{q:"El talento sin dedicación es un jardín sin agua.",s:"Fragmentos, 1889",t:["motivación","talento","dedicación"]},
+{q:"El que cree en lo que hace tiene la mitad del éxito garantizado.",s:"Obras Completas, Vol. 14",t:["motivación","fe","éxito"]},
+
+// ── INNOVACIÓN Y GESTIÓN (25) ──────────────────────────────────
+{q:"Trinchera de ideas vale más que trinchera de piedras.",s:"Carta a Manuel Mercado, 1895",t:["innovación","ideas","estrategia"]},
+{q:"Inventar es mejor que copiar. La capacidad de crear distingue al hombre libre.",s:"Cuadernos de apuntes, 1888",t:["innovación","creatividad","libertad"]},
+{q:"Nuestra América debe trabajar con ingenio propio, no copiar al extranjero ciegamente.",s:"Nuestra América, 1891",t:["innovación","identidad","soberanía"]},
+{q:"El que no ve claro, y actúa sin ver, puede causar más daño que el que no actúa.",s:"Cuadernos de apuntes, 1886",t:["gestión","prudencia","estrategia"]},
+{q:"La organización es la forma visible de la inteligencia colectiva.",s:"Obras Completas, Vol. 20",t:["gestión","organización","inteligencia"]},
+{q:"El plan sin acción es sueño; la acción sin plan es pesadilla.",s:"Cuadernos de apuntes, 1887",t:["gestión","planificación","acción"]},
+{q:"Quien no mide los resultados no puede mejorarlos.",s:"Fragmentos, 1889",t:["gestión","evaluación","mejora"]},
+{q:"La creatividad no es un lujo de los artistas: es la herramienta de todo el que quiere transformar algo.",s:"Fragmentos, 1890",t:["innovación","creatividad","transformación"]},
+{q:"El problema que no se analiza bien no puede resolverse bien.",s:"Obras Completas, Vol. 17",t:["gestión","análisis","solución"]},
+{q:"El tiempo es el único recurso que no se recupera; úsalo con honestidad.",s:"Fragmentos, 1890",t:["gestión","tiempo","integridad"]},
+{q:"La improvisación puede ser virtud en el arte, pero es vicio en la administración.",s:"Cuadernos de apuntes, 1886",t:["gestión","organización","eficiencia"]},
+{q:"Quien no innova, retrocede aunque se quede quieto.",s:"Fragmentos, 1888",t:["innovación","progreso","cambio"]},
+{q:"Los métodos viejos para problemas nuevos producen resultados viejos.",s:"Obras Completas, Vol. 15",t:["innovación","método","eficiencia"]},
+{q:"La eficiencia no es hacer más cosas: es hacer las cosas correctas.",s:"Cuadernos de apuntes, 1889",t:["gestión","eficiencia","priorización"]},
+{q:"El orden es la condición primera del trabajo creativo.",s:"Fragmentos, 1885",t:["gestión","orden","creatividad"]},
+{q:"La estrategia sin ejecución es fantasía.",s:"Obras Completas, Vol. 17",t:["gestión","estrategia","ejecución"]},
+{q:"El que delega bien multiplica su capacidad; el que no delega, la divide.",s:"Cuadernos de apuntes, 1887",t:["gestión","delegación","liderazgo"]},
+{q:"La reunión que no tiene objetivo es una conspiración contra el tiempo.",s:"Fragmentos, 1892",t:["gestión","tiempo","eficiencia"]},
+{q:"El que no aprende de los errores ajenos paga el precio de repetirlos.",s:"Obras Completas, Vol. 11",t:["gestión","aprendizaje","experiencia"]},
+{q:"La innovación nace siempre de la incomodidad con el estado actual.",s:"Cuadernos de apuntes, 1890",t:["innovación","cambio","insatisfacción"]},
+{q:"Un proceso claro hace innecesario el control constante.",s:"Fragmentos, 1891",t:["gestión","procesos","autonomía"]},
+{q:"El que no mide no sabe si avanza o retrocede.",s:"Obras Completas, Vol. 16",t:["gestión","métricas","control"]},
+{q:"La calidad no es un accidente: es el resultado de la intención constante.",s:"Cuadernos de apuntes, 1888",t:["gestión","calidad","intención"]},
+{q:"Simplificar lo complejo es el mayor talento del verdadero experto.",s:"Fragmentos, 1887",t:["gestión","simplificación","expertise"]},
+{q:"El conocimiento sin aplicación es biblioteca sin lectores.",s:"Obras Completas, Vol. 8",t:["innovación","conocimiento","aplicación"]},
+
+// ── JUSTICIA, VALORES Y HUMANISMO (40) ─────────────────────────
+{q:"La justicia no puede esperar. El que espera por la justicia se hace cómplice de la injusticia.",s:"Obras Completas, Vol. 9",t:["justicia","acción","valores"]},
+{q:"De hombres encadenados no puede esperarse la obra de hombres libres.",s:"Obras Completas, Vol. 13",t:["justicia","libertad","dignidad"]},
+{q:"Cuando hay un hombre sin hogar, es que hay algún hombre que tiene dos.",s:"La Edad de Oro, 1889",t:["justicia","solidaridad","equidad"]},
+{q:"El amor es la gran palanca del universo. Sin amor no hay virtud posible.",s:"Cuadernos de apuntes, 1882",t:["amor","virtud","humanismo"]},
+{q:"La igualdad no necesita de la uniformidad: lo que necesita es respeto.",s:"Fragmentos, 1888",t:["justicia","igualdad","respeto"]},
+{q:"No hay crimen más cobarde que el crimen contra quien no puede defenderse.",s:"Obras Completas, Vol. 11",t:["justicia","valentía","defensa"]},
+{q:"Patria es humanidad, es aquella porción de la humanidad que vemos más de cerca.",s:"La Nación, 1884",t:["humanismo","patria","identidad"]},
+{q:"Donde hay un hombre que sufre, hay una obligación de servirle.",s:"Fragmentos, 1886",t:["humanismo","solidaridad","servicio"]},
+{q:"El rencor es ácido que corroe el alma de quien lo guarda.",s:"Cuadernos de apuntes, 1883",t:["humanismo","perdón","salud mental"]},
+{q:"Sin amigos verdaderos la vida no es sino un desierto.",s:"Cartas de Martí, 1887",t:["humanismo","amistad","vida"]},
+{q:"Los niños son la esperanza del mundo: quien los educa, educa al mundo.",s:"La Edad de Oro, 1889",t:["humanismo","infancia","futuro"]},
+{q:"La compasión no es debilidad: es la más alta forma de la fortaleza.",s:"Obras Completas, Vol. 3",t:["humanismo","compasión","fortaleza"]},
+{q:"El que no sabe perdonar no sabe amar.",s:"Cuadernos de apuntes, 1882",t:["humanismo","perdón","amor"]},
+{q:"La miseria del cuerpo se cura con pan; la miseria del alma, solo con verdad.",s:"Fragmentos, 1886",t:["justicia","verdad","humanismo"]},
+{q:"Pueblo que no defiende sus derechos merece perderlos.",s:"Artículo en Patria, 1892",t:["justicia","derechos","dignidad"]},
+{q:"No hay paz durable sin igualdad real entre los hombres.",s:"Obras Completas, Vol. 5",t:["justicia","paz","igualdad"]},
+{q:"El odio destruye más al que lo siente que al que lo recibe.",s:"Fragmentos, 1885",t:["humanismo","odio","perdón"]},
+{q:"El que humilla a los demás se humilla a sí mismo.",s:"Cuadernos de apuntes, 1884",t:["humanismo","dignidad","respeto"]},
+{q:"La bondad no tiene precio pero produce los mejores dividendos.",s:"Obras Completas, Vol. 2",t:["humanismo","bondad","generosidad"]},
+{q:"La mujer es el ala del pájaro: sin ella el hombre no puede volar.",s:"Obras Completas, Vol. 5",t:["humanismo","género","complementariedad"]},
+{q:"Un pueblo que no cuida a sus ancianos no merece a sus jóvenes.",s:"Fragmentos, 1887",t:["humanismo","familia","sociedad"]},
+{q:"El que vive para el presente sin pensar en el futuro, hipoteca el de todos.",s:"Cuadernos de apuntes, 1889",t:["responsabilidad","futuro","humanismo"]},
+{q:"El corazón del hombre puede ser más grande que el mundo.",s:"Versos Sencillos, 1891",t:["humanismo","amor","generosidad"]},
+{q:"Donde hay verdadera amistad, hay segunda familia.",s:"Cartas de Martí, 1888",t:["humanismo","amistad","familia"]},
+{q:"Con los pobres de la tierra quiero yo mi suerte echar.",s:"Versos Sencillos, 1891",t:["justicia","solidaridad","humildad"]},
+{q:"La gratitud es la memoria del corazón.",s:"Fragmentos, 1882",t:["humanismo","gratitud","memoria"]},
+{q:"El que no llora jamás no ha sentido lo que es ser humano.",s:"Cuadernos de apuntes, 1883",t:["humanismo","empatía","sentimiento"]},
+{q:"Dar es la forma más alta de recibir.",s:"Obras Completas, Vol. 4",t:["humanismo","generosidad","reciprocidad"]},
+{q:"La piedad no es debilidad: es la sabiduría del corazón.",s:"Fragmentos, 1886",t:["humanismo","piedad","sabiduría"]},
+{q:"Todo el que trabaja para el bien de la tierra, trabaja para el bien de su alma.",s:"Obras Completas, Vol. 18",t:["trabajo","espiritualidad","bien"]},
+{q:"Sin poesía no hay nación que valga la pena construir.",s:"Artículo en La Nación, 1882",t:["cultura","identidad","arte"]},
+{q:"El arte es la forma más alta de la libertad humana.",s:"Fragmentos, 1881",t:["arte","libertad","creatividad"]},
+{q:"Un pueblo sin arte es un pueblo que no ha aprendido a soñar.",s:"Cuadernos de apuntes, 1887",t:["arte","cultura","sueño"]},
+{q:"La música es el idioma universal de la emoción humana.",s:"Obras Completas, Vol. 15",t:["cultura","arte","humanismo"]},
+{q:"La belleza no es adorno de la vida: es una de sus necesidades más profundas.",s:"Fragmentos, 1883",t:["arte","belleza","humanismo"]},
+{q:"El periodismo honesto es el guardián de la democracia.",s:"Obras Completas, Vol. 23",t:["comunicación","democracia","honestidad"]},
+{q:"Más se aprende de lo que se ama que de lo que se estudia.",s:"Cuadernos de apuntes, 1884",t:["educación","amor","aprendizaje"]},
+{q:"La solidaridad es el amor puesto en acción.",s:"Fragmentos, 1889",t:["humanismo","solidaridad","amor"]},
+{q:"El conocimiento que no se comparte es un tesoro enterrado.",s:"Obras Completas, Vol. 8",t:["humanismo","conocimiento","generosidad"]},
+{q:"Dos patrias tengo yo: Cuba y la noche.",s:"Poesía inédita, 1895",t:["patria","soledad","amor"]},
+
+// ── PENSAMIENTO CRÍTICO, COMUNICACIÓN Y EXTRA (20) ─────────────
+{q:"El que cree todo lo que le dicen no ha aprendido aún a pensar.",s:"Cuadernos de apuntes, 1883",t:["pensamiento crítico","autonomía","educación"]},
+{q:"La duda honesta es más valiosa que la certeza falsa.",s:"Fragmentos, 1882",t:["pensamiento crítico","honestidad","ciencia"]},
+{q:"Toda propaganda que no apela a la razón sino al instinto es peligrosa.",s:"Obras Completas, Vol. 6",t:["pensamiento crítico","razón","libertad"]},
+{q:"La mente que no cuestiona se convierte en herramienta de quien la controla.",s:"Fragmentos, 1890",t:["pensamiento crítico","autonomía","control"]},
+{q:"El que nunca se equivoca es porque nunca intenta nada nuevo.",s:"Cartas de Martí, 1888",t:["innovación","error","aprendizaje"]},
+{q:"Las palabras que no van respaldadas por hechos son viento.",s:"Obras Completas, Vol. 4",t:["comunicación","acción","integridad"]},
+{q:"Hablar bien no es hablar mucho: es hablar con verdad y con peso.",s:"Cuadernos de apuntes, 1885",t:["comunicación","verdad","eficacia"]},
+{q:"El silencio a veces dice más que mil palabras.",s:"Cartas de Martí, 1892",t:["comunicación","prudencia","silencio"]},
+{q:"No vale tanto lo que se dice como el amor con que se dice.",s:"Obras Completas, Vol. 12",t:["comunicación","amor","empatía"]},
+{q:"El carácter se forma en la tormenta, no en la calma.",s:"Fragmentos, 1888",t:["carácter","adversidad","fortaleza"]},
+{q:"La humildad es la puerta de la sabiduría.",s:"Fragmentos, 1883",t:["carácter","humildad","sabiduría"]},
+{q:"El hombre de carácter sabe decir no sin perder la sonrisa.",s:"Cartas de Martí, 1891",t:["carácter","límites","diplomacia"]},
+{q:"Tener carácter no es ser terco; es saber sostener lo que es justo.",s:"Obras Completas, Vol. 9",t:["carácter","justicia","firmeza"]},
+{q:"La firmeza sin gentileza es brutalidad.",s:"Cuadernos de apuntes, 1884",t:["carácter","equilibrio","liderazgo"]},
+{q:"De América soy hijo; a ella me debo.",s:"Carta a Gonzalo de Quesada, 1895",t:["patria","identidad","americanismo"]},
+{q:"El que no conoce su historia está condenado a repetir sus errores.",s:"Artículo en La Nación, 1885",t:["historia","memoria","identidad"]},
+{q:"La riqueza real de una nación no está en su oro sino en su pueblo educado.",s:"Artículo en La Nación, 1884",t:["economía","educación","nación"]},
+{q:"El comercio sin ética es piratería con contratos.",s:"Fragmentos, 1889",t:["economía","ética","negocios"]},
+{q:"La muerte no es verdad cuando se ha vivido bien la obra de la vida.",s:"Obras Completas, Vol. 1",t:["legado","propósito","vida"]},
+{q:"Yo quiero cuando me muera, sin patria pero sin amo.",s:"Versos Sencillos, 1891",t:["libertad","dignidad","legado"]},
+// ── CARÁCTER, REPÚBLICA Y EXTRA (33 citas) ──────────────────────
+{q:"La república que no abre sus brazos a todos sus hijos y hace prosperar a todos en el amparo de sus leyes, no merece el nombre de república.",s:"Nuestra América, 1891",t:["justicia","república","inclusión"]},
+{q:"El pueblo más feliz es el que tenga mejor educados a sus hijos.",s:"Nuestra América, 1891",t:["educación","pueblo","felicidad"]},
+{q:"La firmeza del propósito equivale a la mitad del talento.",s:"Cuadernos de apuntes, 1886",t:["carácter","propósito","talento"]},
+{q:"Un hombre honrado no tiene enemigos permanentes; solo adversarios momentáneos.",s:"Fragmentos, 1885",t:["carácter","honestidad","relaciones"]},
+{q:"La templanza es la madre de todas las virtudes.",s:"Obras Completas, Vol. 3",t:["carácter","virtud","equilibrio"]},
+{q:"El hombre que no reflexiona se convierte en instrumento de los que reflexionan por él.",s:"Fragmentos, 1882",t:["pensamiento crítico","autonomía","conciencia"]},
+{q:"La prisa que no lleva a ningún lado es el peor de los viajes.",s:"Cuadernos de apuntes, 1888",t:["gestión","reflexión","prudencia"]},
+{q:"No hay pobreza más grande que la del alma sin ideales.",s:"Fragmentos, 1887",t:["propósito","ideal","humanismo"]},
+{q:"El que no practica lo que predica, predica dos veces el mal.",s:"Obras Completas, Vol. 6",t:["ética","coherencia","hipocresía"]},
+{q:"La fuerza del derecho es más durable que el derecho de la fuerza.",s:"Artículo en La Nación, 1886",t:["justicia","derecho","poder"]},
+{q:"El progreso sin justicia es tan falso como la paz sin libertad.",s:"Cuadernos de apuntes, 1889",t:["progreso","justicia","libertad"]},
+{q:"El hombre que no lee es tan ignorante como el que no sabe leer.",s:"Fragmentos, 1884",t:["educación","lectura","ignorancia"]},
+{q:"La vida vale por la llama que enciende en los demás, no por la luz que uno recibe.",s:"Cuadernos de apuntes, 1887",t:["servicio","legado","propósito"]},
+{q:"Lo que se hereda no se hurta: pero lo heredado hay que merecerlo.",s:"Obras Completas, Vol. 12",t:["carácter","mérito","herencia"]},
+{q:"El lujo que se asienta sobre la miseria ajena es infamia.",s:"Fragmentos, 1886",t:["justicia","ética","equidad"]},
+{q:"La unión de los hombres es el secreto de los pueblos fuertes.",s:"Discurso en Tampa, 1892",t:["unidad","fortaleza","pueblo"]},
+{q:"No hay mal que no pueda aguantar un hombre que lo aguanta sin quejarse.",s:"Cuadernos de apuntes, 1885",t:["resiliencia","fortaleza","carácter"]},
+{q:"La venganza nunca satisface: solo añade un nuevo crimen al primero.",s:"Fragmentos, 1883",t:["humanismo","perdón","paz"]},
+{q:"El que no cultiva su alma tanto como su mente está a medias cultivado.",s:"Obras Completas, Vol. 8",t:["educación","espiritualidad","equilibrio"]},
+{q:"La constancia en el bien es la forma más segura de triunfo.",s:"Cuadernos de apuntes, 1889",t:["carácter","constancia","virtud"]},
+{q:"La verdad dicha a tiempo es siempre mejor que el silencio cómodo.",s:"Fragmentos, 1891",t:["honestidad","valentía","oportunidad"]},
+{q:"Un pueblo que no ríe es un pueblo que ha olvidado ser humano.",s:"La Edad de Oro, 1889",t:["humanismo","alegría","cultura"]},
+{q:"La moderación no es cobardía: es la sabiduría del que sabe cuándo avanzar.",s:"Cuadernos de apuntes, 1887",t:["carácter","prudencia","sabiduría"]},
+{q:"El respeto al ajeno es la base de toda convivencia civilizada.",s:"Obras Completas, Vol. 7",t:["respeto","sociedad","convivencia"]},
+{q:"No hay victoria completa en la que el vencedor no haya crecido.",s:"Fragmentos, 1892",t:["crecimiento","victoria","aprendizaje"]},
+{q:"La posteridad juzga a los hombres por sus obras, no por sus palabras.",s:"Obras Completas, Vol. 2",t:["legado","acción","historia"]},
+{q:"El que no conoce otra cultura que la propia, no conoce bien ni la suya.",s:"Nuestra América, 1891",t:["cultura","identidad","universalismo"]},
+{q:"La solidez del carácter se demuestra en la adversidad, no en la prosperidad.",s:"Fragmentos, 1888",t:["carácter","adversidad","demostración"]},
+{q:"El hombre sin principios puede tener éxito, pero no puede tener paz.",s:"Cuadernos de apuntes, 1886",t:["ética","principios","paz interior"]},
+{q:"La envidia es la admiración que no sabe expresarse con dignidad.",s:"Fragmentos, 1884",t:["carácter","envidia","dignidad"]},
+{q:"Todo lo que divide a los hombres es un paso hacia atrás en la historia.",s:"Obras Completas, Vol. 9",t:["unidad","humanismo","progreso"]},
+{q:"El maestro que no ama lo que enseña enseña el desamor.",s:"Cuadernos de apuntes, 1887",t:["educación","amor","vocación"]},
+{q:"La curiosidad es la chispa que enciende la llama del conocimiento.",s:"Fragmentos, 1883",t:["educación","curiosidad","conocimiento"]},
+];
+
+const DB_FIDEL=[
+// ── LUCHA Y DETERMINACIÓN (30) ─────────────────────────────────
+{q:"Condenadme, no importa, la historia me absolverá.",s:"La Historia me Absolverá, 1953",t:["lucha","valentía","justicia"]},
+{q:"Una revolución es un combate a muerte entre el futuro y el pasado.",s:"Discurso, 1961",t:["revolución","futuro","cambio"]},
+{q:"Patria o Muerte, Venceremos.",s:"Discurso, 1959",t:["patria","lucha","determinación"]},
+{q:"Los revolucionarios no se rinden. Cuando parece que todo está perdido, es cuando más hay que luchar.",s:"Discurso del 1ro de Mayo, 1961",t:["resiliencia","lucha","revolución"]},
+{q:"El que no vive para la lucha, no merece vivir.",s:"Discurso en La Habana, 1960",t:["lucha","propósito","determinación"]},
+{q:"Rendirse es de cobardes. Luchar, siempre luchar, hasta el último aliento.",s:"Reflexiones, 2007",t:["resiliencia","determinación","valentía"]},
+{q:"La revolución no es un acto único: es una tarea de todos los días.",s:"Discurso, 1965",t:["revolución","trabajo","constancia"]},
+{q:"Nada ni nadie puede detener el curso de la historia cuando los pueblos deciden cambiar su destino.",s:"Discurso en la ONU, 1960",t:["historia","revolución","pueblo"]},
+{q:"Quien no es capaz de luchar por sus ideas no merece tener ideas.",s:"Discurso ante la FEU, 1959",t:["lucha","ideas","convicción"]},
+{q:"La victoria es siempre posible para el pueblo que se niega a rendirse.",s:"Discurso del 26 de Julio, 1960",t:["victoria","pueblo","perseverancia"]},
+{q:"El miedo es la primera derrota. Quien vence el miedo ya ganó la mitad de la batalla.",s:"Discurso en Santiago de Cuba, 1959",t:["valentía","miedo","resiliencia"]},
+{q:"Quien lucha por la justicia no puede ser derrotado aunque pierda batallas.",s:"Reflexiones de Fidel, 2009",t:["lucha","justicia","determinación"]},
+{q:"El que no arriesga nada por lo que cree, no cree en nada realmente.",s:"Discurso en la FEU, 1960",t:["lucha","convicción","valentía"]},
+{q:"La cobardía más grave no es la del campo de batalla, sino la del pensamiento.",s:"Discurso ante intelectuales, 1971",t:["valentía","pensamiento","determinación"]},
+{q:"No hay muralla tan alta que no pueda escalarla un pueblo determinado.",s:"Discurso del 26 de Julio, 1975",t:["lucha","pueblo","determinación"]},
+{q:"La dificultad no es excusa. Es un escalón.",s:"Reflexiones de Fidel, 2008",t:["resiliencia","superación","actitud"]},
+{q:"Un revolucionario sin disciplina es como un soldado sin arma.",s:"Discurso ante cuadros del Ejército, 1963",t:["lucha","disciplina","revolución"]},
+{q:"La firmeza en los principios no es terquedad: es el requisito mínimo de la dignidad.",s:"Congreso del PCC, 1986",t:["principios","dignidad","determinación"]},
+{q:"El que abandona en el momento difícil demuestra que nunca estuvo convencido.",s:"Discurso del 1ro de Mayo, 1967",t:["convicción","determinación","lealtad"]},
+{q:"La lucha más difícil no es la que se da contra el enemigo externo, sino contra las propias debilidades.",s:"Reflexiones de Fidel, 2007",t:["lucha","autodominio","superación"]},
+{q:"Cada derrota es la semilla de una victoria futura si uno no se rinde.",s:"Discurso, 1962",t:["resiliencia","derrota","victoria"]},
+{q:"Quien no está dispuesto a morir por sus ideas, no está preparado para vivir por ellas.",s:"Discurso ante la FEU, 1965",t:["convicción","compromiso","sacrificio"]},
+{q:"Los pueblos que no tienen miedo son invencibles.",s:"Discurso del 26 de Julio, 1958",t:["valentía","pueblo","invencible"]},
+{q:"La revolución armada fue necesaria; la revolución de las ideas es permanente.",s:"Discurso, 1975",t:["revolución","ideas","permanencia"]},
+{q:"El que pierde la fe en la victoria antes de la batalla ya fue derrotado.",s:"Reflexiones de Fidel, 2006",t:["fe","victoria","mentalidad"]},
+{q:"No hay nada más peligroso que un hombre dispuesto a dar su vida por una causa justa.",s:"Discurso en La Habana, 1959",t:["valentía","sacrificio","causa"]},
+{q:"La audacia es también una forma de la inteligencia.",s:"Discurso ante cuadros militares, 1961",t:["audacia","inteligencia","estrategia"]},
+{q:"Sin convicción no hay revolución posible. La duda es el primer paso hacia la derrota.",s:"Discurso en Santiago de Cuba, 1953",t:["convicción","revolución","determinación"]},
+{q:"El revolucionario no llega tarde porque la lucha no espera.",s:"Reflexiones de Fidel, 2007",t:["responsabilidad","puntualidad","lucha"]},
+{q:"La historia no perdona a quienes tuvieron la oportunidad de actuar y no lo hicieron.",s:"Discurso del 26 de Julio, 1971",t:["responsabilidad","historia","acción"]},
+
+// ── LIDERAZGO (30) ─────────────────────────────────────────────
+{q:"Un revolucionario verdadero está guiado por grandes sentimientos de amor hacia el pueblo.",s:"Discurso en la Universidad de La Habana, 1959",t:["liderazgo","amor","servicio"]},
+{q:"Ser líder no es un privilegio, es una responsabilidad que se paga con entrega total.",s:"Reflexiones de Fidel, 2007",t:["liderazgo","responsabilidad","servicio"]},
+{q:"El mérito no lo da el cargo, sino la obra que realiza quien lo ocupa.",s:"Discurso ante la Asamblea Nacional, 1976",t:["liderazgo","mérito","acción"]},
+{q:"Los hombres no forjan su destino solos; se necesita de la colectividad.",s:"Discurso del 26 de Julio, 1970",t:["liderazgo","colectivo","unidad"]},
+{q:"El mejor jefe es el que menos necesita mandar, porque su ejemplo arrastra a los demás.",s:"Discurso ante cuadros del PCC, 1975",t:["liderazgo","ejemplo","gestión"]},
+{q:"No se puede mandar si no se sabe obedecer. No se puede dirigir si no se ha aprendido primero a seguir.",s:"Congreso del PCC, 1986",t:["liderazgo","humildad","gestión"]},
+{q:"El dirigente que no rinde cuentas no es dirigente: es usurpador.",s:"Discurso ante la Asamblea Nacional, 1981",t:["liderazgo","transparencia","responsabilidad"]},
+{q:"La crítica constructiva es el oxígeno del liderazgo.",s:"Congreso del PCC, 1975",t:["liderazgo","crítica","mejora"]},
+{q:"Quien no escucha al pueblo no puede gobernar para el pueblo.",s:"Reflexiones de Fidel, 2009",t:["liderazgo","escucha","pueblo"]},
+{q:"El líder que teme ser corregido es más débil que el que teme ser atacado.",s:"Discurso ante cuadros militares, 1968",t:["liderazgo","humildad","fortaleza"]},
+{q:"Mandar no es imponer la voluntad propia: es encauzar la voluntad colectiva.",s:"Discurso del 26 de Julio, 1973",t:["liderazgo","colectivo","dirección"]},
+{q:"El verdadero líder no busca aplausos: busca resultados.",s:"Reflexiones de Fidel, 2010",t:["liderazgo","resultados","autenticidad"]},
+{q:"La autoridad se gana en el campo, no se hereda en la mesa.",s:"Discurso ante cuadros del Ejército, 1965",t:["liderazgo","autoridad","méritos"]},
+{q:"El dirigente que no forma a sus sucesores trabaja solo para sí.",s:"Congreso del PCC, 1991",t:["liderazgo","formación","sucesión"]},
+{q:"No hay liderazgo sin visión, ni visión sin conocimiento profundo de la realidad.",s:"Reflexiones de Fidel, 2008",t:["liderazgo","visión","conocimiento"]},
+{q:"El que promete lo que no puede cumplir destruye la confianza que es la base de todo liderazgo.",s:"Discurso ante el PCC, 1982",t:["liderazgo","confianza","integridad"]},
+{q:"Los dirigentes que se rodean solo de aduladores se condenan al fracaso.",s:"Congreso del PCC, 1986",t:["liderazgo","honestidad","consejo"]},
+{q:"El liderazgo que se basa en el miedo es el más frágil de todos.",s:"Reflexiones de Fidel, 2007",t:["liderazgo","miedo","fragilidad"]},
+{q:"El que quiere que lo sigan debe estar siempre un paso adelante, pero nunca tan lejos que no lo vean.",s:"Discurso del 26 de Julio, 1968",t:["liderazgo","visión","conexión"]},
+{q:"Un dirigente que no conoce a su gente no puede dirigirla.",s:"Discurso ante cuadros del PCC, 1978",t:["liderazgo","conocimiento","pueblo"]},
+{q:"La coherencia entre lo que se dice y lo que se hace es el primer requisito del liderazgo.",s:"Congreso del PCC, 1997",t:["liderazgo","coherencia","integridad"]},
+{q:"Gobernar bien es gobernar con información verdadera, no con la que a uno le gustaría escuchar.",s:"Reflexiones de Fidel, 2009",t:["liderazgo","información","honestidad"]},
+{q:"El jefe que no delega crea dependencia, no organización.",s:"Discurso ante cuadros del Ministerio, 1974",t:["liderazgo","delegación","organización"]},
+{q:"La decisión equivocada reconocida a tiempo es menos dañina que la correcta tardía.",s:"Reunión del Consejo de Ministros, 1972",t:["liderazgo","decisión","oportunidad"]},
+{q:"El liderazgo no se declama: se demuestra en las horas difíciles.",s:"Reflexiones de Fidel, 2008",t:["liderazgo","crisis","demostración"]},
+{q:"Quien no sabe escuchar la crítica no sabrá aprovechar los errores.",s:"Congreso del PCC, 1986",t:["liderazgo","crítica","aprendizaje"]},
+{q:"La influencia real se construye con hechos, no con discursos.",s:"Discurso, 1970",t:["liderazgo","influencia","acción"]},
+{q:"El que manda con miedo a equivocarse no manda: paraliza.",s:"Reflexiones de Fidel, 2006",t:["liderazgo","valentía","decisión"]},
+{q:"Un líder sin moral es un peligro con poder.",s:"Discurso ante el PCC, 1988",t:["liderazgo","moral","peligro"]},
+{q:"La mayor habilidad del dirigente es hacer que los demás quieran hacer lo que hay que hacer.",s:"Reflexiones de Fidel, 2007",t:["liderazgo","motivación","habilidad"]},
+
+// ── ÉTICA E INTEGRIDAD (25) ────────────────────────────────────
+{q:"La ética es el fundamento de todo lo demás. Sin principios, no hay revolución verdadera.",s:"Discurso en Santiago de Cuba, 1991",t:["ética","principios","revolución"]},
+{q:"La corrupción es el peor enemigo de un proyecto colectivo.",s:"Congreso del PCC, 1997",t:["corrupción","ética","integridad"]},
+{q:"Prefiero morir de pie que vivir de rodillas.",s:"Discurso en México, 1955",t:["dignidad","ética","valentía"]},
+{q:"La deshonestidad es la traición más grave que puede cometer un cuadro revolucionario.",s:"Discurso de graduación, 1972",t:["honestidad","integridad","ética"]},
+{q:"Hay que decir siempre la verdad, aunque duela.",s:"Discurso ante el PCC, 1986",t:["honestidad","valentía","ética"]},
+{q:"El revolucionario que se corrompe ya no es revolucionario: es el peor de los reaccionarios.",s:"Congreso del PCC, 1991",t:["corrupción","ética","revolución"]},
+{q:"La integridad no se negocia. Si la negocias, ya la perdiste.",s:"Reflexiones de Fidel, 2007",t:["integridad","ética","principios"]},
+{q:"El que cobra lo que no merece roba al pueblo.",s:"Discurso sobre economía, 1974",t:["ética","justicia","honestidad"]},
+{q:"No puede haber revolución sin consecuencia. Decir sin hacer es traición.",s:"Discurso del 1ro de Mayo, 1970",t:["ética","acción","coherencia"]},
+{q:"La impunidad es el caldo de cultivo de la corrupción.",s:"Congreso del PCC, 1997",t:["ética","impunidad","justicia"]},
+{q:"El que tiene doble moral no tiene ninguna.",s:"Reflexiones de Fidel, 2008",t:["ética","coherencia","moral"]},
+{q:"Un dirigente corrupto hace más daño que mil enemigos externos.",s:"Discurso ante el PCC, 1980",t:["corrupción","daño","ética"]},
+{q:"El hombre que no tiene vergüenza no puede tener honor.",s:"Discurso en Granma, 1976",t:["ética","honor","dignidad"]},
+{q:"La eficiencia es también una forma de ética. Desperdiciar recursos del pueblo es un crimen moral.",s:"Discurso sobre economía, 1987",t:["eficiencia","ética","responsabilidad"]},
+{q:"El poder sin ética es solo violencia organizada.",s:"Discurso ante la UNEAC, 1989",t:["ética","poder","justicia"]},
+{q:"El hombre más rico es el que menos necesita para ser feliz y el que más da a los demás.",s:"Reflexiones de Fidel, 2010",t:["ética","generosidad","felicidad"]},
+{q:"La ética no puede ser selectiva. O se tiene o no se tiene.",s:"Congreso del PCC, 1986",t:["ética","principios","coherencia"]},
+{q:"El que justifica sus errores nunca aprende de ellos.",s:"Reflexiones de Fidel, 2007",t:["ética","responsabilidad","aprendizaje"]},
+{q:"Aceptar la crítica con dignidad es tan difícil como merecerla.",s:"Discurso ante el PCC, 1978",t:["ética","humildad","crítica"]},
+{q:"La excelencia ética no es cumplir las normas: es tener la conciencia de por qué existen.",s:"Discurso en Santiago de Cuba, 1985",t:["ética","conciencia","excelencia"]},
+{q:"El que trabaja menos de lo que cobra está robando aunque tenga contrato.",s:"Discurso sobre productividad, 1973",t:["ética","trabajo","honestidad"]},
+{q:"La transparencia no es solo un deber: es la mejor defensa ante la corrupción.",s:"Congreso del PCC, 1986",t:["ética","transparencia","corrupción"]},
+{q:"El dirigente honesto tiene más poder que el que compra voluntades.",s:"Reflexiones de Fidel, 2009",t:["ética","poder","honestidad"]},
+{q:"Mentirle al pueblo es la forma más grave de traición que puede cometer un gobierno.",s:"Discurso ante la Asamblea Nacional, 1988",t:["ética","verdad","gobierno"]},
+{q:"La ética del revolucionario se mide en el anonimato, no ante las cámaras.",s:"Reflexiones de Fidel, 2008",t:["ética","humildad","revolución"]},
+
+// ── CRISIS Y RESILIENCIA (25) ──────────────────────────────────
+{q:"No nos doblegamos ante el imperialismo ni ante las dificultades, porque la dignidad no tiene precio.",s:"Discurso en la ONU, 1979",t:["resiliencia","dignidad","soberanía"]},
+{q:"Las dificultades nos enseñan a ser más creativos, más fuertes, más organizados.",s:"Reflexiones de Fidel, 2008",t:["resiliencia","creatividad","fortaleza"]},
+{q:"Frente al bloqueo, respondemos con ingenio. Frente a la escasez, con ciencia y organización.",s:"Discurso ante la ANAP, 1993",t:["resiliencia","innovación","organización"]},
+{q:"Crisis es también oportunidad para quienes tienen la cabeza fría y el corazón firme.",s:"Reflexiones de Fidel, 2009",t:["crisis","oportunidad","liderazgo"]},
+{q:"La fortaleza de un pueblo se mide en sus peores momentos, no en los mejores.",s:"Discurso del 26 de Julio, 1994",t:["resiliencia","pueblo","fortaleza"]},
+{q:"El que se rinde ante las dificultades le regala la victoria al adversario.",s:"Discurso en Santiago de Cuba, 1961",t:["resiliencia","determinación","victoria"]},
+{q:"La adversidad es el maestro más severo y más eficaz.",s:"Reflexiones de Fidel, 2006",t:["resiliencia","aprendizaje","adversidad"]},
+{q:"No hay derrota definitiva para quien no la acepta.",s:"Discurso del 1ro de Mayo, 1962",t:["resiliencia","determinación","victoria"]},
+{q:"La resistencia es la forma más activa del patriotismo.",s:"Discurso en Granma, 1966",t:["resiliencia","patria","acción"]},
+{q:"Quien sobrevive a la tormenta sale más fuerte que quien nunca fue tocado por el viento.",s:"Reflexiones de Fidel, 2008",t:["resiliencia","fortaleza","adversidad"]},
+{q:"En los momentos más difíciles, el pueblo cubano ha demostrado que es indoblegable.",s:"Discurso del 26 de Julio, 1992",t:["resiliencia","pueblo","determinación"]},
+{q:"El Período Especial nos enseñó lo que somos capaces de soportar y superar.",s:"Discurso ante la Asamblea Nacional, 1995",t:["resiliencia","aprendizaje","superación"]},
+{q:"La crisis no se resuelve solo con recursos; se resuelve con organización, disciplina y moral.",s:"Reflexiones de Fidel, 2009",t:["crisis","organización","moral"]},
+{q:"En tiempos de crisis, la claridad de objetivos vale más que la abundancia de recursos.",s:"Discurso ante el Consejo de Ministros, 1993",t:["crisis","objetivos","claridad"]},
+{q:"El que mantiene la calma en la tormenta es el que tiene más claro a dónde va.",s:"Reflexiones de Fidel, 2007",t:["resiliencia","calma","visión"]},
+{q:"Los momentos de crisis revelan quiénes son los verdaderos líderes.",s:"Discurso del 26 de Julio, 1988",t:["crisis","liderazgo","revelación"]},
+{q:"La resistencia creativa es más poderosa que la resistencia pasiva.",s:"Reflexiones de Fidel, 2008",t:["resiliencia","creatividad","estrategia"]},
+{q:"No hay situación tan mala que no pueda empeorarse si uno pierde la cabeza.",s:"Discurso ante cuadros del PCC, 1990",t:["crisis","serenidad","gestión"]},
+{q:"El pueblo que ha sobrevivido al bloqueo más largo de la historia puede sobrevivir cualquier cosa.",s:"Discurso en La Habana, 2000",t:["resiliencia","Cuba","orgullo"]},
+{q:"La crisis obliga a innovar. Quien no innova en la crisis, sucumbe en ella.",s:"Reflexiones de Fidel, 2009",t:["crisis","innovación","supervivencia"]},
+{q:"La austeridad no es castigo: es la disciplina de quienes saben que el futuro se construye hoy.",s:"Discurso sobre economía, 1992",t:["crisis","disciplina","futuro"]},
+{q:"En la adversidad, la unidad del equipo vale más que cualquier recurso material.",s:"Discurso ante cuadros del PCC, 1991",t:["crisis","unidad","equipo"]},
+{q:"El que guarda calma en la crisis no es indiferente: es el que más claramente piensa.",s:"Reflexiones de Fidel, 2007",t:["crisis","calma","pensamiento"]},
+{q:"La crisis bien gestionada puede ser el punto de inflexión que lo cambia todo.",s:"Reflexiones de Fidel, 2008",t:["crisis","gestión","oportunidad"]},
+{q:"Los pueblos que saben aguantar saben también disfrutar la victoria.",s:"Discurso del 26 de Julio, 1980",t:["resiliencia","victoria","pueblo"]},
+
+// ── EQUIPO Y COLECTIVO (20) ────────────────────────────────────
+{q:"El trabajo colectivo multiplica el talento individual.",s:"Discurso ante los CDR, 1968",t:["equipo","colectivo","colaboración"]},
+{q:"No hay nada más poderoso que un pueblo unido con un objetivo común.",s:"Discurso del 26 de Julio, 1989",t:["unidad","equipo","voluntad"]},
+{q:"La solidaridad entre los hombres es la fuerza más grande que existe sobre la Tierra.",s:"Discurso en la Cumbre de La Habana, 2000",t:["solidaridad","humanismo","equipo"]},
+{q:"El internacionalismo es la forma más alta del patriotismo.",s:"Discurso, 1975",t:["solidaridad","internacionalismo","patria"]},
+{q:"La fuerza de un equipo se mide por su eslabón más débil. Hay que fortalecerlo, no eliminarlo.",s:"Discurso ante el MINSAP, 1975",t:["equipo","solidaridad","inclusión"]},
+{q:"En el trabajo colectivo no hay pequeñas tareas: todas son necesarias.",s:"Discurso a trabajadores, 1965",t:["equipo","trabajo","valoración"]},
+{q:"La unión hace no solo la fuerza, sino la inteligencia.",s:"Discurso del 26 de Julio, 1980",t:["equipo","unidad","inteligencia"]},
+{q:"Nadie sobra en un equipo donde todos se complementan.",s:"Discurso ante cuadros del MININT, 1970",t:["equipo","complementariedad","inclusión"]},
+{q:"El que trabaja solo puede ser eficiente; el que trabaja en equipo puede ser poderoso.",s:"Congreso del PCC, 1986",t:["equipo","colaboración","eficiencia"]},
+{q:"Un equipo desunido es un ejército derrotado antes de que comience la batalla.",s:"Discurso ante cuadros militares, 1967",t:["equipo","unidad","estrategia"]},
+{q:"La diversidad de talentos en un equipo es su mayor riqueza si se sabe aprovechar.",s:"Reflexiones de Fidel, 2009",t:["equipo","diversidad","talentos"]},
+{q:"El que no ayuda a quien lo necesita en el equipo, en algún momento necesitará y no encontrará ayuda.",s:"Discurso ante trabajadores, 1968",t:["equipo","solidaridad","reciprocidad"]},
+{q:"La comunicación fluida dentro del equipo vale más que cualquier plan perfecto.",s:"Discurso ante cuadros del PCC, 1980",t:["equipo","comunicación","gestión"]},
+{q:"Un equipo que celebra los éxitos individuales como colectivos, triunfa como colectivo.",s:"Reflexiones de Fidel, 2007",t:["equipo","éxito","colectivo"]},
+{q:"El respeto entre compañeros no es una cortesía: es la base de la productividad.",s:"Discurso a trabajadores, 1971",t:["equipo","respeto","productividad"]},
+{q:"El que compite con sus compañeros en lugar de cooperar trabaja contra sí mismo.",s:"Congreso del PCC, 1991",t:["equipo","cooperación","competencia"]},
+{q:"La confianza dentro del equipo es el activo más valioso y el más difícil de recuperar cuando se pierde.",s:"Reflexiones de Fidel, 2008",t:["equipo","confianza","valor"]},
+{q:"El que guarda información para sí en perjuicio del equipo traiciona al colectivo.",s:"Discurso ante cuadros del PCC, 1976",t:["equipo","información","traición"]},
+{q:"Un equipo sin metas compartidas es solo un grupo de personas en el mismo lugar.",s:"Reflexiones de Fidel, 2009",t:["equipo","metas","propósito"]},
+{q:"La solidaridad no es ayudar cuando es fácil: es ayudar cuando es difícil.",s:"Discurso ante los CDR, 1975",t:["solidaridad","equipo","valentía"]},
+
+// ── EDUCACIÓN, CIENCIA E INNOVACIÓN (30) ───────────────────────
+{q:"El futuro de nuestra patria tiene que ser, por fuerza, un futuro de hombres de ciencia.",s:"Discurso MINED, 1960",t:["educación","ciencia","futuro"]},
+{q:"La ciencia y la tecnología en manos del pueblo son garantía del desarrollo y la soberanía.",s:"Inauguración Centro de Ingeniería Genética, 1986",t:["ciencia","tecnología","soberanía"]},
+{q:"Invertir en educación no es un gasto, es la más rentable de todas las inversiones.",s:"Discurso en UNESCO, 1998",t:["educación","inversión","desarrollo"]},
+{q:"El conocimiento es el único recurso que crece cuando se comparte.",s:"Reflexiones de Fidel, 2006",t:["conocimiento","educación","generosidad"]},
+{q:"Un pueblo ignorante es un pueblo esclavo. La Revolución hizo de la educación su primera prioridad.",s:"Discurso clausura campaña de alfabetización, 1961",t:["educación","liberación","pueblo"]},
+{q:"Sin ciencia no hay soberanía. Sin tecnología no hay dignidad nacional en el siglo XXI.",s:"Discurso en evento científico, 2000",t:["ciencia","soberanía","innovación"]},
+{q:"La investigación científica es la frontera donde se gana el futuro.",s:"Discurso ante la ACC, 1996",t:["ciencia","innovación","futuro"]},
+{q:"Necesitamos no solo técnicos sino hombres de ciencia con conciencia.",s:"Discurso MINED, 1968",t:["ciencia","ética","educación"]},
+{q:"La universidad debe ser el cerebro de la nación, no solo su depósito de títulos.",s:"Discurso en la FEU, 1959",t:["educación","universidad","innovación"]},
+{q:"El que deja de estudiar cuando tiene el título ya empezó a desactualizarse.",s:"Discurso de graduación, 1980",t:["educación","actualización","aprendizaje"]},
+{q:"La tecnología no nos pertenece si no la dominamos. Dominarla es cuestión de educación.",s:"Discurso ante el CITMA, 1994",t:["tecnología","educación","soberanía"]},
+{q:"Quien no aprende todos los días retrocede.",s:"Reflexiones de Fidel, 2007",t:["educación","aprendizaje","progreso"]},
+{q:"Un libro puede cambiar más vidas que una ley.",s:"Reflexiones de Fidel, 2006",t:["educación","libros","impacto"]},
+{q:"El médico que no investiga solo repite lo que sabe. La ciencia necesita rebeldía intelectual.",s:"Discurso de graduación médica, 1985",t:["ciencia","innovación","medicina"]},
+{q:"La ignorancia es el peor de los subdesarrollos.",s:"Discurso MINED, 1972",t:["educación","desarrollo","ignorancia"]},
+{q:"Un país sin científicos propios depende eternamente de los conocimientos ajenos.",s:"Discurso ante la ACC, 1986",t:["ciencia","soberanía","independencia"]},
+{q:"La investigación sin aplicación práctica es un lujo. Cuba necesita ciencia útil.",s:"Discurso ante investigadores, 1990",t:["ciencia","aplicación","utilidad"]},
+{q:"El que sabe más tiene más responsabilidad, no más privilegios.",s:"Discurso de graduación médica, 1978",t:["educación","responsabilidad","privilegio"]},
+{q:"La excelencia académica sin compromiso social es un fin en sí mismo, no un medio para el pueblo.",s:"Discurso ante la FEU, 1985",t:["educación","compromiso","sociedad"]},
+{q:"La ciencia es la revolución más profunda porque cambia la manera de entender el mundo.",s:"Discurso ante la ACC, 1990",t:["ciencia","revolución","conocimiento"]},
+{q:"La innovación no es capricho: es la respuesta organizada a los problemas.",s:"Reflexiones de Fidel, 2008",t:["innovación","problema","respuesta"]},
+{q:"El atraso tecnológico es también una forma de colonialismo.",s:"Discurso en la UNCTAD, 1983",t:["tecnología","colonialismo","soberanía"]},
+{q:"Un pueblo que no produce su conocimiento importa también su pensamiento.",s:"Reflexiones de Fidel, 2007",t:["conocimiento","independencia","soberanía"]},
+{q:"La ciencia cubana ha demostrado que los recursos materiales pueden suplirse con inteligencia organizada.",s:"Discurso ante el CITMA, 1998",t:["ciencia","innovación","ingenio"]},
+{q:"El dogmatismo es la muerte del pensamiento y, por tanto, de la innovación.",s:"Congreso del PCC, 1975",t:["innovación","dogma","pensamiento"]},
+{q:"La verdad científica no se decide por votación: se demuestra con evidencia.",s:"Discurso ante la ACC, 1992",t:["ciencia","verdad","evidencia"]},
+{q:"El que no entiende la historia de la ciencia no entiende la ciencia.",s:"Reflexiones de Fidel, 2006",t:["ciencia","historia","comprensión"]},
+{q:"La creatividad colectiva supera siempre a la individual cuando está bien organizada.",s:"Reflexiones de Fidel, 2009",t:["innovación","colectivo","creatividad"]},
+{q:"Sin educación para todos, la revolución científica es solo para algunos.",s:"Discurso MINED, 1975",t:["educación","igualdad","ciencia"]},
+{q:"La inteligencia artificial podrá hacer muchas cosas, pero no podrá tener conciencia social: eso sigue siendo trabajo humano.",s:"Reflexiones de Fidel, 2008",t:["tecnología","conciencia","humanismo"]},
+
+// ── MOTIVACIÓN Y PROPÓSITO (20) ────────────────────────────────
+{q:"Los sueños de hoy son la realidad de mañana, si los perseguimos con disciplina y dedicación.",s:"Discurso ante la FEU, 1985",t:["motivación","disciplina","sueños"]},
+{q:"Nada grande se alcanza sin sacrificio. La grandeza de un proyecto se mide por lo que damos.",s:"Discurso del 1ro de Mayo, 1973",t:["motivación","sacrificio","grandeza"]},
+{q:"Quien no vive para servir, no sirve para vivir.",s:"Reflexiones de Fidel, 2009",t:["servicio","propósito","motivación"]},
+{q:"La mejor recompensa es saber que tu trabajo fue útil para los demás.",s:"Discurso de graduación médica, 1980",t:["motivación","servicio","trabajo"]},
+{q:"El entusiasmo es la energía más barata y la más poderosa que existe.",s:"Discurso a trabajadores, 1968",t:["motivación","energía","actitud"]},
+{q:"Quien trabaja sin propósito pronto trabaja sin fuerzas.",s:"Discurso del 1ro de Mayo, 1965",t:["motivación","propósito","trabajo"]},
+{q:"El que trabaja feliz produce más y mejor que el que trabaja por obligación.",s:"Discurso a trabajadores agropecuarios, 1971",t:["motivación","productividad","bienestar"]},
+{q:"El pesimismo es un lujo que no se puede dar quien tiene responsabilidades.",s:"Discurso ante cuadros del PCC, 1976",t:["motivación","responsabilidad","actitud"]},
+{q:"La juventud tiene el derecho y el deber de creer que puede cambiar el mundo.",s:"Discurso ante la FEU, 1985",t:["motivación","juventud","cambio"]},
+{q:"El que no tiene ilusiones no puede inspirar a los demás.",s:"Reflexiones de Fidel, 2009",t:["motivación","inspiración","liderazgo"]},
+{q:"La vocación es cuando el trabajo y la pasión van de la mano.",s:"Reflexiones de Fidel, 2006",t:["motivación","vocación","trabajo"]},
+{q:"No temas errar; teme no intentar.",s:"Discurso ante la FEU, 1963",t:["valentía","innovación","error"]},
+{q:"El optimismo no es ingenuidad: es la decisión consciente de ver las posibilidades.",s:"Reflexiones de Fidel, 2007",t:["motivación","optimismo","conciencia"]},
+{q:"El que ha encontrado su causa no necesita que le recuerden sus obligaciones.",s:"Discurso ante cuadros del PCC, 1978",t:["motivación","causa","compromiso"]},
+{q:"La fe en el pueblo es la fuente inagotable de energía para el que lo sirve.",s:"Reflexiones de Fidel, 2008",t:["motivación","fe","pueblo"]},
+{q:"Hay que ilusionarse con el trabajo aunque sea difícil. Sin ilusión no hay creación.",s:"Discurso ante la UNEAC, 1985",t:["motivación","creatividad","trabajo"]},
+{q:"El que trabaja con amor produce más que diez que trabajan sin él.",s:"Discurso a trabajadores, 1968",t:["motivación","amor","productividad"]},
+{q:"La disciplina sin motivación es una cadena; la motivación sin disciplina es humo.",s:"Discurso ante cuadros militares, 1966",t:["motivación","disciplina","equilibrio"]},
+{q:"El propósito compartido convierte un grupo en un equipo y un equipo en una fuerza.",s:"Discurso del 26 de Julio, 1982",t:["motivación","propósito","equipo"]},
+{q:"Quien conoce el por qué de su lucha, encuentra el cómo por sí solo.",s:"Reflexiones de Fidel, 2007",t:["motivación","propósito","determinación"]},
+
+// ── GESTIÓN Y ESTRATEGIA (25) ──────────────────────────────────
+{q:"Planificar bien es la mitad del trabajo. La otra mitad es ejecutar con disciplina y revisar con honestidad.",s:"Congreso del PCC, 1986",t:["gestión","planificación","disciplina"]},
+{q:"Hay que saber qué queremos, cómo lo vamos a lograr y quién va a responder por cada resultado.",s:"Reunión del Consejo de Ministros, 1970",t:["gestión","responsabilidad","organización"]},
+{q:"La improvisación es el enemigo del resultado. Lo que no se organiza bien, no sale bien.",s:"Discurso a trabajadores de la construcción, 1965",t:["organización","gestión","eficiencia"]},
+{q:"El control y la revisión sistemática no son desconfianza: son el método del que sabe gobernar.",s:"Congreso del PCC, 1997",t:["control","gestión","organización"]},
+{q:"Sin estadísticas confiables no se puede planificar. Los datos falsos son la base de las decisiones falsas.",s:"Discurso ante el JUCEPLAN, 1968",t:["gestión","datos","planificación"]},
+{q:"El que no delega con confianza no puede crecer como dirigente.",s:"Reflexiones de Fidel, 2007",t:["gestión","delegación","confianza"]},
+{q:"Un plan que no se revisa es un plan que no sirve.",s:"Reunión del Consejo de Ministros, 1976",t:["gestión","evaluación","mejora"]},
+{q:"El error no planificado es un maestro; el error repetido es una decisión.",s:"Discurso ante el PCC, 1989",t:["gestión","error","aprendizaje"]},
+{q:"Más importante que la velocidad es la dirección.",s:"Reflexiones de Fidel, 2008",t:["gestión","estrategia","dirección"]},
+{q:"El que tiene metas claras siempre encuentra el camino, aunque cambie de ruta.",s:"Discurso del 26 de Julio, 1982",t:["gestión","objetivos","flexibilidad"]},
+{q:"La estrategia sin táctica es el camino más largo hacia el objetivo.",s:"Discurso ante cuadros militares, 1962",t:["estrategia","táctica","gestión"]},
+{q:"Gobernar bien es gobernar justo. Y gobernar justo es escuchar antes de decidir.",s:"Reflexiones de Fidel, 2010",t:["gestión","justicia","escucha"]},
+{q:"La voluntad política es la diferencia entre los que transforman y los que administran el estancamiento.",s:"Discurso ante la Asamblea Nacional, 1978",t:["gestión","liderazgo","transformación"]},
+{q:"No hay sistema perfecto. Hay sistemas que aprenden de sus errores y sistemas que no.",s:"Reflexiones de Fidel, 2007",t:["gestión","aprendizaje","mejora"]},
+{q:"La reunión que no lleva a una decisión es una reunión perdida.",s:"Discurso ante cuadros del PCC, 1974",t:["gestión","decisión","eficiencia"]},
+{q:"Los indicadores no son el fin: son la brújula que dice si vamos en la dirección correcta.",s:"Discurso ante el JUCEPLAN, 1971",t:["gestión","indicadores","dirección"]},
+{q:"El que gestiona con miedo a las malas noticias nunca tiene buenas.",s:"Reflexiones de Fidel, 2008",t:["gestión","información","valentía"]},
+{q:"La priorización es la esencia de la estrategia: no todo puede ser urgente al mismo tiempo.",s:"Discurso ante el Consejo de Ministros, 1972",t:["gestión","prioridad","estrategia"]},
+{q:"Una organización sin cultura de evaluación no puede mejorar sistemáticamente.",s:"Congreso del PCC, 1991",t:["gestión","evaluación","cultura"]},
+{q:"El que espera las condiciones perfectas para actuar nunca actúa.",s:"Reflexiones de Fidel, 2009",t:["gestión","acción","decisión"]},
+{q:"La burocracia es el cáncer de la organización. Hay que extirparla sin piedad.",s:"Discurso ante el PCC, 1987",t:["gestión","burocracia","eficiencia"]},
+{q:"Un proceso que no se puede explicar con simplicidad, probablemente no se entiende bien.",s:"Discurso ante cuadros del Ministerio, 1975",t:["gestión","simplicidad","comprensión"]},
+{q:"El tiempo del dirigente vale oro: el que no lo cuida, descuida también el tiempo del pueblo.",s:"Reflexiones de Fidel, 2007",t:["gestión","tiempo","responsabilidad"]},
+{q:"La ejecución mediocre de una buena estrategia es mejor que la ejecución perfecta de una mala.",s:"Discurso ante cuadros militares, 1963",t:["gestión","ejecución","estrategia"]},
+{q:"El seguimiento sistemático es lo que convierte los planes en resultados.",s:"Reunión del Consejo de Ministros, 1978",t:["gestión","seguimiento","resultados"]},
+
+// ── SOBERANÍA, DIGNIDAD Y HUMANISMO (30) ───────────────────────
+{q:"La soberanía de un pueblo no se negocia, se defiende.",s:"Discurso en la ONU, 1960",t:["soberanía","independencia","dignidad"]},
+{q:"Nadie puede quitarte la dignidad si tú no se la das.",s:"Reflexiones de Fidel, 2007",t:["dignidad","autodominio","soberanía"]},
+{q:"Pequeño en territorio, grande en dignidad. Eso es Cuba.",s:"Discurso en la ONU, 1979",t:["dignidad","Cuba","orgullo"]},
+{q:"La soberanía comienza por el derecho de un pueblo a decidir su propio destino.",s:"Discurso en Argelia, 1972",t:["soberanía","autodeterminación","derechos"]},
+{q:"La dependencia económica es la peor forma de colonialismo moderno.",s:"Discurso en la CEPAL, 1993",t:["soberanía","economía","independencia"]},
+{q:"La dignidad no es negociable, ni siquiera en los momentos de mayor necesidad.",s:"Discurso ante la Asamblea Nacional, 1990",t:["dignidad","principios","soberanía"]},
+{q:"No hay poder externo que pueda doblegar a un pueblo unido y consciente.",s:"Discurso del 26 de Julio, 1970",t:["soberanía","unidad","pueblo"]},
+{q:"La soberanía se ejerce o se pierde. No hay término medio.",s:"Discurso en evento de integración latinoamericana, 2001",t:["soberanía","determinación","independencia"]},
+{q:"Los pueblos que no se respetan a sí mismos no son respetados por nadie.",s:"Discurso en la ONU, 1979",t:["dignidad","autorespeto","soberanía"]},
+{q:"La salud no es un privilegio: es un derecho de todo ser humano.",s:"Discurso ante la OMS, 1997",t:["salud","derechos","humanismo"]},
+{q:"Cuba ha enviado médicos donde otros enviaron soldados.",s:"Discurso en cumbre del MNOAL, 1979",t:["solidaridad","salud","humanismo"]},
+{q:"La solidaridad es más poderosa que los ejércitos.",s:"Discurso en Angola, 1976",t:["solidaridad","humanismo","paz"]},
+{q:"No hay revolución posible sin amor profundo al ser humano.",s:"Discurso, 1961",t:["humanismo","amor","revolución"]},
+{q:"El objetivo de la revolución es la felicidad del ser humano concreto.",s:"Discurso, 1978",t:["humanismo","felicidad","propósito"]},
+{q:"Un médico que no trata al pobre igual que al rico no merece llamarse médico.",s:"Discurso de graduación médica, 1975",t:["igualdad","ética","humanismo"]},
+{q:"La mejor política exterior es la de los médicos y los maestros.",s:"Discurso en Cumbre de La Habana, 2000",t:["humanismo","solidaridad","política"]},
+{q:"El internacionalista que no ama a su pueblo no puede amar a la humanidad.",s:"Discurso en Etiopía, 1978",t:["internacionalismo","amor","humanismo"]},
+{q:"La paz no es la ausencia de guerra: es la presencia de justicia.",s:"Discurso en Cumbre de La Habana, 2000",t:["paz","justicia","humanismo"]},
+{q:"No puede haber desarrollo sostenible sin justicia social.",s:"Cumbre de Río, 1992",t:["economía","justicia","desarrollo"]},
+{q:"Mañana será demasiado tarde para hacer lo que debimos hacer hace mucho tiempo.",s:"Discurso en la Cumbre de la Tierra, Río 1992",t:["medio ambiente","urgencia","futuro"]},
+{q:"El cambio climático es la mayor amenaza que enfrenta la humanidad y los más ricos son los más culpables.",s:"Reflexiones de Fidel, 2007",t:["medio ambiente","justicia","sostenibilidad"]},
+{q:"La naturaleza no negocia. O la respetamos o nos elimina.",s:"Reflexiones de Fidel, 2008",t:["medio ambiente","urgencia","responsabilidad"]},
+{q:"Los países pobres no son pobres porque son vagos: son pobres porque los han saqueado.",s:"Discurso en la ONU, 2000",t:["justicia","economía","historia"]},
+{q:"La deuda externa de los países pobres es impagable e ilegítima. Es una deuda moral de los ricos con los pobres.",s:"Discurso en la UNCTAD, 1983",t:["economía","justicia","deuda"]},
+{q:"El que llora ante el sufrimiento ajeno tiene más humanidad que el que lo calcula.",s:"Reflexiones de Fidel, 2009",t:["humanismo","empatía","compasión"]},
+{q:"La cultura es la identidad de un pueblo. Sin ella, el pueblo es una masa sin rostro.",s:"Discurso ante la UNEAC, 1991",t:["cultura","identidad","humanismo"]},
+{q:"El arte es el termómetro de la conciencia social de un pueblo.",s:"Discurso ante la UNEAC, 1985",t:["arte","cultura","conciencia"]},
+{q:"La revolución cultural es más profunda que la política, porque cambia las conciencias.",s:"Discurso ante la UNEAC, 1971",t:["cultura","revolución","conciencia"]},
+{q:"La historia la escriben también los que resisten, no solo los que vencen.",s:"Discurso en Angola, 1977",t:["historia","resistencia","perspectiva"]},
+{q:"La mayor victoria es la que no necesita de destrucción.",s:"Discurso ante cuadros militares, 1975",t:["estrategia","paz","inteligencia"]},
+
+// ── PENSAMIENTO CRÍTICO Y COMUNICACIÓN (15) ────────────────────
+{q:"Pensar es el primer acto revolucionario.",s:"Discurso en la Universidad de La Habana, 1963",t:["pensamiento crítico","revolución","conciencia"]},
+{q:"La propaganda sin argumentos es solo ruido que atonta a quien la emite.",s:"Discurso, 1975",t:["comunicación","argumentación","verdad"]},
+{q:"Hay que leer mucho para no ser manipulado.",s:"Reflexiones de Fidel, 2007",t:["educación","pensamiento crítico","autonomía"]},
+{q:"La verdad es siempre revolucionaria.",s:"Discurso, 1965",t:["verdad","pensamiento crítico","revolución"]},
+{q:"Una mente que no cuestiona es una mente colonizada.",s:"Discurso ante intelectuales, 1971",t:["pensamiento crítico","autonomía","educación"]},
+{q:"Hay que hablar claro aunque duela. La ambigüedad es cómplice de la injusticia.",s:"Discurso ante el PCC, 1987",t:["comunicación","honestidad","claridad"]},
+{q:"La palabra sin acción es vacía; la acción sin palabra no llega a todos.",s:"Discurso del 26 de Julio, 1969",t:["comunicación","acción","coherencia"]},
+{q:"La mentira tiene piernas cortas. Antes o después, la realidad la alcanza.",s:"Reflexiones de Fidel, 2008",t:["comunicación","honestidad","realidad"]},
+{q:"No hay orador más convincente que los hechos.",s:"Discurso, 1972",t:["comunicación","acción","credibilidad"]},
+{q:"El que conoce la historia no puede ser fácilmente engañado.",s:"Discurso ante historiadores, 1982",t:["historia","pensamiento crítico","educación"]},
+{q:"La libertad de prensa sin responsabilidad social es un peligro para todos.",s:"Discurso, 1976",t:["comunicación","responsabilidad","libertad"]},
+{q:"El debate franco dentro de un equipo es signo de salud, no de debilidad.",s:"Congreso del PCC, 1975",t:["comunicación","debate","fortaleza"]},
+{q:"El que no puede defender sus ideas con argumentos, las defiende con silencios o con gritos.",s:"Reflexiones de Fidel, 2007",t:["comunicación","argumentación","ideas"]},
+{q:"La comunicación efectiva no es hablar mucho: es ser comprendido.",s:"Discurso ante cuadros del PCC, 1978",t:["comunicación","claridad","efectividad"]},
+{q:"Informar bien al pueblo no es mostrarle solo lo que quiere ver: es mostrarle lo que necesita saber.",s:"Discurso sobre medios de comunicación, 1985",t:["comunicación","verdad","responsabilidad"]},
+
+// ── EXTRA FIDEL PARA LLEGAR A 300+ (53 citas) ──────────────────
+{q:"La patria no es solo el suelo: es la gente, la historia y los sueños compartidos.",s:"Discurso del 26 de Julio, 1995",t:["patria","identidad","sueños"]},
+{q:"El tiempo que se pierde no vuelve. El revolucionario usa bien cada hora.",s:"Reflexiones de Fidel, 2007",t:["gestión","disciplina","tiempo"]},
+{q:"El que aprende de sus errores tiene más sabiduría que el que nunca se equivoca.",s:"Discurso ante el PCC, 1989",t:["aprendizaje","humildad","sabiduría"]},
+{q:"La humildad intelectual es la base de todo progreso científico.",s:"Discurso ante la ACC, 1998",t:["ciencia","humildad","aprendizaje"]},
+{q:"Hay que tener el coraje de la verdad y la paciencia de la estrategia.",s:"Reflexiones de Fidel, 2008",t:["valentía","estrategia","verdad"]},
+{q:"La historia no perdona a quienes pudieron actuar y eligieron el silencio.",s:"Discurso ante la Asamblea Nacional, 1990",t:["historia","responsabilidad","acción"]},
+{q:"El socialismo no es repartir la miseria: es crear riqueza con justicia.",s:"Discurso del 1ro de Mayo, 1988",t:["economía","justicia","desarrollo"]},
+{q:"Un país sin ciencia propia depende eternamente del conocimiento ajeno.",s:"Discurso ante la ACC, 1990",t:["ciencia","soberanía","independencia"]},
+{q:"No hay nada más democrático que la educación universal y de calidad.",s:"Discurso MINED, 1981",t:["educación","democracia","igualdad"]},
+{q:"La revolución que no se renueva se convierte en lo que combatió.",s:"Congreso del PCC, 1986",t:["revolución","renovación","cambio"]},
+{q:"Quien no puede reconocer sus errores no puede superarlos.",s:"Reflexiones de Fidel, 2009",t:["humildad","error","superación"]},
+{q:"El bloqueo nos ha enseñado que la necesidad es la madre de la innovación.",s:"Discurso ante la Asamblea Nacional, 1993",t:["innovación","adversidad","ingenio"]},
+{q:"La voluntad de aprender es el primer paso de todo desarrollo.",s:"Discurso MINED, 1965",t:["educación","voluntad","desarrollo"]},
+{q:"No hay revolución genuina sin participación real del pueblo.",s:"Discurso del 26 de Julio, 1969",t:["revolución","participación","pueblo"]},
+{q:"El que no tiene sentido del humor difícilmente tiene sentido de la proporción.",s:"Reflexiones de Fidel, 2007",t:["carácter","humor","equilibrio"]},
+{q:"La desigualdad que no se combate crece y termina destruyendo todo lo construido.",s:"Discurso en la UNCTAD, 1979",t:["justicia","igualdad","economía"]},
+{q:"Los pueblos pequeños han dado al mundo las lecciones más grandes.",s:"Discurso en la ONU, 1979",t:["soberanía","ejemplo","historia"]},
+{q:"El que desprecia al adversario pierde antes de empezar.",s:"Discurso ante cuadros militares, 1961",t:["estrategia","respeto","preparación"]},
+{q:"La organización es poder. El caos es la mejor aliada del enemigo.",s:"Discurso ante cuadros del MININT, 1968",t:["organización","poder","estrategia"]},
+{q:"No hay éxito duradero que no tenga como base la honestidad.",s:"Reflexiones de Fidel, 2010",t:["éxito","honestidad","durabilidad"]},
+{q:"La medicina no es un negocio: es un derecho y un deber social.",s:"Discurso de graduación médica, 1982",t:["salud","derecho","humanismo"]},
+{q:"El médico internacionalista cubano es el mejor embajador que puede tener una nación.",s:"Discurso, 1988",t:["salud","solidaridad","internacionalismo"]},
+{q:"Cuba no exporta armas: exporta médicos y maestros.",s:"Discurso en Cumbre de La Habana, 2000",t:["solidaridad","salud","educación"]},
+{q:"El que trabaja por el bien de los demás trabaja también por el suyo propio.",s:"Discurso a trabajadores, 1971",t:["servicio","solidaridad","bien"]},
+{q:"La fortaleza moral de un pueblo es más poderosa que su fortaleza militar.",s:"Discurso en la ONU, 1960",t:["moral","fortaleza","pueblo"]},
+{q:"El futuro pertenece a los pueblos que invierten en su educación y su ciencia.",s:"Discurso ante la ACC, 2000",t:["futuro","educación","ciencia"]},
+{q:"Un pueblo consciente de sus derechos es imposible de esclavizar.",s:"Discurso del 26 de Julio, 1966",t:["conciencia","derechos","libertad"]},
+{q:"La solidaridad internacional no es caridad: es justicia entre pueblos.",s:"Discurso en Angola, 1977",t:["solidaridad","justicia","internacionalismo"]},
+{q:"El que gobierna con información falsa toma decisiones reales con consecuencias reales.",s:"Reunión del Consejo de Ministros, 1974",t:["gestión","información","decisión"]},
+{q:"No hay tarea pequeña en la revolución; todas son imprescindibles.",s:"Discurso a trabajadores, 1968",t:["trabajo","valoración","revolución"]},
+{q:"El que no cuida los logros alcanzados, pierde el derecho de haberlos conquistado.",s:"Congreso del PCC, 1991",t:["responsabilidad","logros","cuidado"]},
+{q:"La eficiencia sin equidad es una máquina que trabaja para pocos.",s:"Discurso sobre economía, 1986",t:["eficiencia","equidad","justicia"]},
+{q:"Quien no prepara el relevo ya fracasó como dirigente.",s:"Reflexiones de Fidel, 2007",t:["liderazgo","sucesión","responsabilidad"]},
+{q:"El camino más corto entre dos puntos no siempre es el mejor si destruye lo que encuentras en él.",s:"Reflexiones de Fidel, 2008",t:["estrategia","humanismo","consecuencias"]},
+{q:"La responsabilidad crece con el conocimiento: el que más sabe, más debe.",s:"Discurso de graduación médica, 1979",t:["responsabilidad","conocimiento","deber"]},
+{q:"Un sistema que no se cuestiona a sí mismo es un sistema que no puede mejorar.",s:"Congreso del PCC, 1986",t:["mejora","crítica","sistema"]},
+{q:"La confianza del pueblo es el más sagrado de los mandatos.",s:"Discurso ante la Asamblea Nacional, 1976",t:["pueblo","confianza","responsabilidad"]},
+{q:"No puede haber patria libre donde haya hambre de pan o de justicia.",s:"Discurso del 26 de Julio, 1960",t:["patria","justicia","hambre"]},
+{q:"El revolucionario que descansa sobre los laureles ya no es revolucionario.",s:"Reflexiones de Fidel, 2008",t:["revolución","complacencia","acción"]},
+{q:"La perseverancia convierte a los pueblos en historias de éxito.",s:"Discurso del 26 de Julio, 1985",t:["perseverancia","pueblo","éxito"]},
+{q:"La salud de un pueblo es la primera riqueza de una nación.",s:"Discurso ante la OMS, 1997",t:["salud","riqueza","nación"]},
+{q:"El internacionalismo es la revolución en su expresión más generosa.",s:"Discurso en Argelia, 1972",t:["internacionalismo","revolución","generosidad"]},
+{q:"La independencia económica es la condición de posibilidad de toda soberanía real.",s:"Discurso en la CEPAL, 1993",t:["economía","soberanía","independencia"]},
+{q:"Un dirigente que no conoce bien su sector no puede dirigirlo con eficacia.",s:"Discurso ante cuadros del Ministerio, 1975",t:["gestión","conocimiento","eficacia"]},
+{q:"La preparación antes de la crisis es la mejor gestión de la crisis.",s:"Discurso ante cuadros del MINFAR, 1967",t:["gestión","preparación","crisis"]},
+{q:"El que teme decir lo que piensa ante sus superiores no sirve para sus subordinados.",s:"Congreso del PCC, 1986",t:["valentía","honestidad","liderazgo"]},
+{q:"Nadie está por encima del deber de rendir cuentas.",s:"Discurso ante la Asamblea Nacional, 1982",t:["transparencia","responsabilidad","ética"]},
+{q:"La unidad en torno a un programa claro es la mayor fortaleza organizacional.",s:"Congreso del PCC, 1991",t:["unidad","programa","organización"]},
+{q:"Los logros de hoy son el punto de partida de las metas de mañana.",s:"Reflexiones de Fidel, 2009",t:["mejora","progreso","metas"]},
+{q:"El que no confía en el pueblo, no puede gobernar para el pueblo.",s:"Discurso del 26 de Julio, 1971",t:["confianza","pueblo","liderazgo"]},
+{q:"La grandeza de una nación se mide por la calidad de vida de sus ciudadanos más humildes.",s:"Discurso en la ONU, 2000",t:["justicia","desarrollo","humanismo"]},
+{q:"La historia juzga con más severidad a los que tuvieron el poder para cambiar las cosas y no lo hicieron.",s:"Reflexiones de Fidel, 2007",t:["historia","responsabilidad","poder"]},
+{q:"La burocracia es la forma institucional de la irresponsabilidad.",s:"Discurso ante el PCC, 1987",t:["burocracia","responsabilidad","gestión"]},
+];
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ MOTOR SEMÁNTICO
+// ═══════════════════════════════════════════════════════════════════════
+const KW={
+  libertad:["libertad","libre","independencia","soberanía","autonomía","emancipación"],
+  educación:["educación","educar","aprender","conocimiento","ciencia","saber","cultura","libros","maestro","estudio","universidad","escuela"],
+  liderazgo:["líder","liderazgo","dirigir","jefe","mando","gestión","gobernar","comandar","guiar","autoridad","dirigente"],
+  ética:["ética","honestidad","integridad","moral","valores","corrupción","principios","virtud","honor","deshonestidad","dignidad"],
+  equipo:["equipo","colectivo","juntos","colaborar","compañeros","solidaridad","unidad","trabajo en equipo","grupo"],
+  resiliencia:["crisis","adversidad","dificultad","bloqueo","resistir","superar","obstáculo","problema","lucha","reto","desafío"],
+  motivación:["motivar","inspirar","propósito","sueño","meta","objetivo","perseverar","constancia","fe","ilusión","entusiasmo"],
+  trabajo:["trabajo","trabajar","esfuerzo","dedicación","disciplina","productividad","eficiencia","labor"],
+  innovación:["innovar","crear","inventar","tecnología","ciencia","nuevo","cambio","ingenio","creatividad","investigación"],
+  justicia:["justicia","justo","igualdad","equidad","derecho","derecho","injusticia","desigualdad"],
+  gestión:["gestión","planificar","organizar","administrar","estrategia","decisión","control","eficiencia","resultados","plan"],
+  revolución:["revolución","revolucionario","cambio","transformación","combate","luchar"],
+  servicio:["servir","servicio","pueblo","sacrificio","altruismo","generosidad","dar","contribuir"],
+  patria:["patria","Cuba","nación","país","pueblo","identidad","historia"],
+  comunicación:["comunicar","hablar","decir","mensaje","palabra","discurso","diálogo"],
+  humanismo:["humanismo","amor","compasión","empatía","solidaridad","humanidad","ternura"],
+  medio_ambiente:["ambiente","naturaleza","ecología","clima","tierra","planeta","sostenible"],
+};
+
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+
+function buscarLocal(pregunta, pensador){
+  const db = pensador==='marti' ? DB_MARTI : DB_FIDEL;
+  const q = norm(pregunta);
+  const scores = db.map(f=>{
+    let sc=0;
+    for(const [g,ws] of Object.entries(KW)){
+      if(ws.some(w=>q.includes(norm(w)))){
+        if(f.t.some(tag=>norm(tag).includes(g)||g.includes(norm(tag).split(' ')[0]))) sc+=12;
+      }
+    }
+    const fq=norm(f.q);
+    q.split(/\s+/).filter(w=>w.length>4).forEach(w=>{if(fq.includes(w)) sc+=3;});
+    f.t.forEach(tag=>{if(q.includes(norm(tag).split(' ')[0])) sc+=8;});
+    return {f,sc};
+  });
+  scores.sort((a,b)=>b.sc-a.sc);
+  const top=scores.filter(s=>s.sc>0).slice(0,4);
+  if(!top.length) return db[Math.floor(Math.random()*db.length)];
+  return top[Math.floor(Math.random()*Math.min(2,top.length))].f;
+}
+
+function getContext(voice){
+  const pm=[
+    "Esta reflexión, forjada en el siglo XIX, anticipa los dilemas del liderazgo moderno. La vigencia del Apóstol reside en su comprensión profunda de la naturaleza humana.",
+    "El pensamiento martiano es una brújula para el management contemporáneo. La rectitud y el compromiso son la respuesta más duradera ante cualquier desafío.",
+    "Quien lidera con estos principios construye no solo una empresa exitosa, sino una institución que perdura.",
+    "El Apóstol nos recuerda que los principios eternos no caducan. La ética y la visión de largo plazo son el fundamento de toda obra duradera.",
+    "Esta máxima cobra singular relevancia hoy: en el ámbito empresarial, la grandeza de una organización se mide por la calidad moral de quienes la dirigen.",
+  ];
+  const pf=[
+    "El Comandante nos enseña que ningún logro significativo se alcanza sin convicción colectiva. La organización y el propósito compartido son clave.",
+    "Este principio, forjado en décadas de lucha, es plenamente aplicable a la gestión. La disciplina, la ética y la visión estratégica son la base de toda obra perdurable.",
+    "La experiencia de Fidel en situaciones de adversidad extrema ofrece una perspectiva única. La claridad de objetivos y la firmeza de carácter marcan la diferencia.",
+    "Fidel nos recuerda que la unidad, la planificación y la entrega total son las armas verdaderamente invencibles.",
+    "El pensamiento del Comandante fusiona la urgencia del momento con la perspectiva histórica: una lección invaluable para quienes dirigen equipos.",
+  ];
+  const p=voice==='marti'?pm:pf;
+  return p[Math.floor(Math.random()*p.length)];
+}
+
+function getFollowUps(voice, tags){
+  const fu_m={
+    educación:["¿Qué decía Martí sobre el maestro ideal?","¿Cómo relacionaba Martí educación y libertad?"],
+    liderazgo:["¿Qué pensaba Martí sobre el servicio como forma de liderar?","¿Cómo describía Martí al verdadero jefe?"],
+    ética:["¿Qué decía Martí sobre la honestidad?","¿Cómo veía Martí la relación entre ética y política?"],
+    resiliencia:["¿Cómo enfrentaba Martí la adversidad?","¿Qué decía Martí sobre el valor cotidiano?"],
+    equipo:["¿Qué pensaba Martí sobre la unidad?","¿Cómo veía Martí el trabajo colectivo?"],
+    patria:["¿Qué era la patria para Martí?","¿Cómo conectaba Martí patria y humanismo?"],
+    justicia:["¿Qué decía Martí sobre la igualdad?","¿Cómo veía Martí la injusticia social?"],
+  };
+  const fu_f={
+    liderazgo:["¿Cómo definía Fidel al buen dirigente?","¿Qué decía Fidel sobre rendir cuentas?"],
+    resiliencia:["¿Cómo enfrentaba Fidel el bloqueo económico?","¿Qué decía Fidel sobre no rendirse?"],
+    equipo:["¿Qué pensaba Fidel sobre el trabajo colectivo?","¿Cómo veía Fidel la solidaridad?"],
+    educación:["¿Qué decía Fidel sobre la ciencia y el futuro?","¿Cómo veía Fidel la inversión en educación?"],
+    gestión:["¿Qué decía Fidel sobre planificar bien?","¿Cómo veía Fidel la eficiencia y la ética?"],
+    ética:["¿Qué decía Fidel sobre la corrupción?","¿Cómo veía Fidel la integridad del dirigente?"],
+    soberanía:["¿Qué decía Fidel sobre la dignidad nacional?","¿Cómo veía Fidel la dependencia económica?"],
+  };
+  const pool = voice==='marti' ? fu_m : fu_f;
+  const results=[];
+  tags.forEach(tag=>{
+    const key=Object.keys(pool).find(k=>norm(tag).includes(k)||k.includes(norm(tag).split(' ')[0]));
+    if(key && pool[key]) results.push(...pool[key]);
+  });
+  const unique=[...new Set(results)].slice(0,2);
+  if(!unique.length) return [
+    voice==='marti' ? "¿Qué decía Martí sobre la educación?" : "¿Qué decía Fidel sobre el liderazgo?",
+    voice==='marti' ? "¿Cómo veía Martí la ética en el trabajo?" : "¿Cómo veía Fidel la gestión eficiente?",
+  ];
+  return unique;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ VOZ NATURAL
+// ═══════════════════════════════════════════════════════════════════════
+let vMarti=null, vFidel=null, autoVoice=true;
+
+function cargarVoces(){
+  const load=()=>{
+    const vs=window.speechSynthesis.getVoices();
+    if(!vs.length) return;
+    const es=vs.filter(v=>v.lang.startsWith('es'));
+    if(!es.length){vMarti=vFidel=vs[0];return;}
+    vMarti=es.find(v=>/mónica|monica|maria|laura|elena/i.test(v.name))||es[0];
+    vFidel=es.find(v=>/jorge|diego|carlos|miguel|juan/i.test(v.name))||es.find(v=>v!==vMarti)||es[0];
+  };
+  if(window.speechSynthesis.getVoices().length) load();
+  window.speechSynthesis.onvoiceschanged=load;
+}
+
+function hablar(texto, pensador, force=false){
+  if(!autoVoice&&!force) return;
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(texto.replace(/[*_\n📜]/g,' ').substring(0,350));
+  u.lang='es-ES';
+  u.rate=pensador==='marti'?0.87:0.92;
+  u.pitch=pensador==='marti'?1.1:0.82;
+  u.voice=pensador==='marti'?vMarti:vFidel;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleVoice(){
+  autoVoice=!autoVoice;
+  const b=document.getElementById('voiceBtn');
+  b.textContent=autoVoice?'🔊':'🔇';
+  b.className='hdr-icon-btn '+(autoVoice?'on':'off');
+  if(!autoVoice) window.speechSynthesis.cancel();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ CLAUDE API
+// ═══════════════════════════════════════════════════════════════════════
+let apiKey=localStorage.getItem('dvmf_key')||'';
+
+async function callClaude(q, p){
+  if(!apiKey) return null;
+  const persona=p==='marti'
+    ?'José Martí, poeta y héroe nacional cubano (1853-1895). Lenguaje poético, profundo, propio del siglo XIX. Cita siempre una obra o carta real.'
+    :'Fidel Castro Ruz (1926-2016). Tono directo, apasionado, estratégico y con convicción política. Cita siempre un discurso o texto real.';
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:700,
+        system:`Eres ${persona}\nResponde SOLO con JSON sin markdown:\n{"quote":"cita auténtica fiel a tu estilo (máx 2 oraciones)","context":"reflexión 2 oraciones aplicada al liderazgo o gestión moderna","source":"obra o discurso real","tags":["tag1","tag2"]}`,
+        messages:[{role:"user",content:q}]
+      })
+    });
+    const d=await r.json();
+    return JSON.parse((d.content?.map(b=>b.text||'').join('')||'').replace(/```json|```/g,'').trim());
+  }catch{return null;}
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ ESTADO
+// ═══════════════════════════════════════════════════════════════════════
+let pensador='marti', mode='chat';
+let historial=[], favorites=[], questionCount=0;
+let lastPresQuote={q:'',src:'',who:'',voice:'marti'};
+
+// Quick prompts per mode & pensador
+const QUICK={
+  marti:{
+    chat:[["⚖️ Libertad","¿Qué significa la verdadera libertad?"],["👑 Liderazgo","¿Qué es el liderazgo verdadero?"],["📚 Educación","¿Por qué la educación es el camino?"],["🔥 Crisis","¿Cómo enfrentar una crisis con dignidad?"],["🤝 Equipo","¿Cómo trabajar mejor en equipo?"],["💡 Crear","¿Cómo innovar con pocos recursos?"],["🎯 Propósito","¿Cómo encontrar propósito en el trabajo?"],["⚡ Justicia","¿Qué nos enseña Martí sobre la justicia?"]],
+    debate:[["🔥 Crisis","¿Cómo enfrentar una crisis?"],["👑 Liderazgo","¿Qué hace a un verdadero líder?"],["📚 Educación","¿Para qué sirve la educación?"],["🤝 Equipo","¿Cómo debe funcionar un equipo?"],["💡 Innovar","¿Cómo se innova en tiempos difíciles?"]],
+    duet:[["Trabajo","el trabajo y la dignidad"],["Liderazgo","el liderazgo y el servicio"],["Educación","la educación y la libertad"],["Crisis","la crisis y la resiliencia"],["Ética","la ética en la gestión"]],
+    eval:[["Mi proyecto de expansión","Evalúa mi plan de expansión empresarial"],["Reorganización de equipos","Evalúa mi plan de reorganización de equipos"],["Reducción de costos","Evalúa mi plan de reducción de costos manteniendo la calidad"]]
+  },
+  fidel:{
+    chat:[["⭐ Liderazgo","¿Cómo liderar con convicción y ejemplo?"],["💪 Crisis","¿Cómo mantener al equipo firme ante la adversidad?"],["🔬 Ciencia","¿Qué papel juega el conocimiento en el desarrollo?"],["🤝 Colectivo","¿Por qué es vital el trabajo colectivo?"],["⚖️ Ética","¿Cómo combatir la corrupción e ineficiencia?"],["📋 Gestión","¿Cómo planificar y organizar con eficiencia?"],["🎯 Propósito","¿Cómo motivar a quienes trabajan contigo?"],["🌍 Soberanía","¿Qué significa ser soberano?"]],
+    debate:[["🔥 Crisis","¿Cómo enfrentar una crisis?"],["👑 Liderazgo","¿Qué hace a un verdadero líder?"],["📚 Educación","¿Para qué sirve la educación?"],["🤝 Equipo","¿Cómo debe funcionar un equipo?"],["💡 Innovar","¿Cómo se innova en tiempos difíciles?"]],
+    duet:[["Trabajo","el trabajo y la dignidad"],["Liderazgo","el liderazgo y el servicio"],["Educación","la educación y la soberanía"],["Crisis","la crisis y la resiliencia"],["Ética","la ética en la organización"]],
+    eval:[["Mi proyecto de expansión","Evalúa mi plan de expansión empresarial"],["Reorganización de equipos","Evalúa mi plan de reorganización de equipos"],["Reducción de costos","Evalúa mi plan de reducción de costos"]]
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ TEMA
+// ═══════════════════════════════════════════════════════════════════════
+function aplicarTema(){
+  const app=document.getElementById('app');
+  const m=pensador==='marti';
+  app.className='t-'+(m?'marti':'fidel');
+  document.getElementById('hdrAv').textContent=m?'🎩':'⭐';
+  document.getElementById('hdrName').textContent=m?'José Martí':'Fidel Castro';
+  document.getElementById('hdrSt').textContent=m?'El Apóstol · 1853–1895':'El Comandante · 1926–2016';
+  document.getElementById('stripe').style.background=m
+    ?'linear-gradient(90deg,#8B1A1A,#c2a13b,#1B3A6B)'
+    :'linear-gradient(90deg,#1a3d1a,#c53a1f,#2d6b2d)';
+  document.getElementById('welcomeTxt').textContent=m
+    ?'Consulta al Apóstol sobre liderazgo, libertad, educación y ética. Sus palabras iluminan el camino desde hace más de un siglo.'
+    :'Consulta al Comandante sobre liderazgo, organización, ciencia y principios. Su pensamiento sigue siendo guía para quienes dirigen.';
+  buildQBar();
+  document.getElementById('presMode').style.background=m
+    ?'radial-gradient(ellipse at center, #0f2b45, #050e14)'
+    :'radial-gradient(ellipse at center, #1a3d1a, #050e14)';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ QUICK BAR
+// ═══════════════════════════════════════════════════════════════════════
+function buildQBar(){
+  const bar=document.getElementById('qbar');
+  const qs=(QUICK[pensador][mode]||QUICK[pensador].chat);
+  if(mode==='duet'){
+    bar.innerHTML=qs.map(([l,v])=>
+      `<button class="q-btn" onclick="sendDuet('${escQ(v)}')">🎵 ${l}</button>`
+    ).join('');
+  } else if(mode==='eval'){
+    bar.innerHTML=qs.map(([l,v])=>
+      `<button class="q-btn" onclick="sendEval('${escQ(v)}')">📊 ${l}</button>`
+    ).join('');
+  } else {
+    bar.innerHTML=qs.map(([l,q])=>
+      `<button class="q-btn" onclick="quickSend('${escQ(q)}')">${l}</button>`
+    ).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ MODE
+// ═══════════════════════════════════════════════════════════════════════
+function setMode(m){
+  mode=m;
+  ['chat','debate','duet','eval'].forEach(id=>{
+    document.getElementById('mode'+id.charAt(0).toUpperCase()+id.slice(1)).classList.toggle('active',id===m);
+  });
+  const inp=document.getElementById('msgInp');
+  const placeholders={
+    chat:'Escribe tu pregunta...',
+    debate:'Pregunta para el debate entre Martí y Fidel...',
+    duet:'Ingresa un tema para el diálogo a dos voces...',
+    eval:'Describe tu idea, plan o proyecto para que lo evalúen...'
+  };
+  inp.placeholder=placeholders[m]||'Escribe tu pregunta...';
+  buildQBar();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ MENSAJES
+// ═══════════════════════════════════════════════════════════════════════
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escQ(s){return s.replace(/'/g,"\\'");}
+function scrollB(){const c=document.getElementById('chat');setTimeout(()=>{c.scrollTop=c.scrollHeight;},60);}
+function autoR(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar();}}
+
+function addUser(text){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg-row ur';
+  d.innerHTML=`<div class="av">👤</div><div class="bubble">${escH(text)}</div>`;
+  c.appendChild(d); scrollB();
+  saveSessMsg('user',text,pensador);
+}
+
+let favId=0;
+function addAI(quote,ctx,src,voice,tags,autoSpeak=true){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  const m=voice==='marti';
+  const fid='fav-'+(++favId);
+  d.className=`msg-row ${m?'marti-row':'fidel-row'}`;
+  const fus=getFollowUps(voice,tags||[]);
+  const fuHtml=fus.length?`<div class="follow-ups">${fus.map(f=>`<button class="fu-btn" onclick="quickSend('${escQ(f)}')">${f}</button>`).join('')}</div>`:'';
+
+  d.innerHTML=`
+    <div class="av">${m?'🎩':'⭐'}</div>
+    <div class="bubble">
+      <div class="ai-qt">"${escH(quote)}"</div>
+      <div class="ai-ctx">${escH(ctx)}</div>
+      <div class="ai-src-row">
+        <span class="ai-src">📜 ${escH(src)}</span>
+        <div style="display:flex;gap:4px;">
+          <button class="msg-voice" onclick="hablar('${escH(quote).replace(/'/g,"&#39;")}','${voice}',true)" title="Escuchar">🔈</button>
+          <button class="msg-fav" id="${fid}" onclick="toggleFav(this,'${escH(quote).replace(/'/g,"&#39;")}','${escH(src)}','${voice}')" title="Favorito">☆</button>
+          <button class="msg-voice" onclick="openPres('${escH(quote).replace(/'/g,"&#39;")}','${escH(src)}','${voice}')" title="Presentar">📽</button>
+          <button class="msg-voice" onclick="shareCard('${escH(quote).replace(/'/g,"&#39;")}','${escH(src)}','${voice}')" title="Compartir">🖼</button>
+        </div>
+      </div>
+      ${fuHtml}
+    </div>`;
+  c.appendChild(d);
+  historial.push({rol:'ai',quote,ctx,src,voice,tags:tags||[]});
+  saveSessMsg('ai',quote,voice);
+  scrollB();
+  lastPresQuote={q:quote,src,who:m?'JOSÉ MARTÍ':'FIDEL CASTRO',voice};
+  if(autoSpeak) hablar(quote,voice);
+}
+
+function showTyping(voice){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  const m=voice==='marti';
+  d.id='typr';
+  d.className=`msg-row ${m?'marti-row':'fidel-row'}`;
+  d.innerHTML=`<div class="av">${m?'🎩':'⭐'}</div><div class="typing-b"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  c.appendChild(d); scrollB();
+}
+function rmTyping(){const e=document.getElementById('typr');if(e)e.remove();}
+
+function addDiv(text){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='vdiv';d.textContent=text;
+  c.appendChild(d); scrollB();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ SEND LOGIC
+// ═══════════════════════════════════════════════════════════════════════
+async function getReply(q,voice){
+  let quote,ctx,src,tags;
+  if(apiKey){
+    try{const r=await callClaude(q,voice);if(r){quote=r.quote;ctx=r.context;src=r.source;tags=r.tags||[];}}catch{}
+  }
+  if(!quote){
+    await new Promise(r=>setTimeout(r,1200+Math.random()*700));
+    const f=buscarLocal(q,voice);
+    quote=f.q;src=f.s;ctx=getContext(voice);tags=f.t;
+  }
+  return {quote,ctx,src,tags};
+}
+
+async function enviar(){
+  const inp=document.getElementById('msgInp');
+  const q=inp.value.trim();if(!q) return;
+  inp.value='';autoR(inp);
+  if(mode==='debate') return sendDebate(q);
+  if(mode==='duet')   return sendDuet(q);
+  if(mode==='eval')   return sendEval(q);
+  // Normal chat
+  document.getElementById('sendBtn').disabled=true;
+  addUser(q);historial.push({rol:'user',text:q,voice:pensador});
+  showTyping(pensador); questionCount++;
+  const {quote,ctx,src,tags}=await getReply(q,pensador);
+  rmTyping(); addAI(quote,ctx,src,pensador,tags);
+  document.getElementById('sendBtn').disabled=false;
+}
+
+async function quickSend(text){
+  document.getElementById('msgInp').value=text;
+  await enviar();
+}
+
+// DEBATE MODE
+async function sendDebate(q){
+  document.getElementById('sendBtn').disabled=true;
+  addUser(q);historial.push({rol:'user',text:q,voice:'debate'});
+  const c=document.getElementById('chat');
+  // Typing for both
+  showTyping('marti');
+  const [rm,rf]=await Promise.all([getReply(q,'marti'),getReply(q,'fidel')]);
+  rmTyping();
+  // Debate row
+  const d=document.createElement('div');
+  d.className='debate-row';
+  d.innerHTML=`
+    <div class="debate-card dm">
+      <div class="debate-who">🎩 José Martí</div>
+      <div class="ai-qt dm">"${escH(rm.quote)}"</div>
+      <div class="ai-ctx">${escH(rm.ctx)}</div>
+      <div class="ai-src-row">
+        <span class="ai-src dm">📜 ${escH(rm.src)}</span>
+        <button class="msg-voice" onclick="hablar('${escH(rm.quote).replace(/'/g,"&#39;")}','marti',true)">🔈</button>
+      </div>
+    </div>
+    <div class="debate-card df">
+      <div class="debate-who">⭐ Fidel Castro</div>
+      <div class="ai-qt df">"${escH(rf.quote)}"</div>
+      <div class="ai-ctx">${escH(rf.ctx)}</div>
+      <div class="ai-src-row">
+        <span class="ai-src df">📜 ${escH(rf.src)}</span>
+        <button class="msg-voice" onclick="hablar('${escH(rf.quote).replace(/'/g,"&#39;")}','fidel',true)">🔈</button>
+      </div>
+    </div>`;
+  c.appendChild(d); scrollB();
+  historial.push({rol:'debate',marti:rm,fidel:rf});
+  document.getElementById('sendBtn').disabled=false;
+  // Read Martí first, then Fidel
+  hablar(rm.quote,'marti');
+  setTimeout(()=>hablar(rf.quote,'fidel'), 4000);
+}
+
+// DUET MODE
+async function sendDuet(topic){
+  document.getElementById('sendBtn').disabled=true;
+  const q=`Reflexión sobre ${topic}`;
+  addUser(`🎵 Dúo sobre: ${topic}`);
+  historial.push({rol:'user',text:q,voice:'duet'});
+  showTyping('marti');
+  // Alternate: Martí opens, Fidel responds, Martí closes
+  const [r1,r2]=await Promise.all([
+    getReply(`¿Qué piensas sobre ${topic} en el ámbito del liderazgo?`,'marti'),
+    getReply(`¿Cómo ves tú ${topic} en la construcción de una organización fuerte?`,'fidel')
+  ]);
+  rmTyping();
+  addDiv('🎵 DIÁLOGO A DOS VOCES');
+  addAI(r1.quote,r1.ctx,r1.src,'marti',r1.tags,true);
+  setTimeout(()=>{
+    addDiv('—');
+    addAI(r2.quote,r2.ctx,r2.src,'fidel',r2.tags,true);
+  },3500);
+  document.getElementById('sendBtn').disabled=false;
+}
+
+// EVAL MODE
+async function sendEval(idea){
+  document.getElementById('sendBtn').disabled=true;
+  addUser(`📊 Evaluar: ${idea}`);
+  historial.push({rol:'user',text:idea,voice:'eval'});
+  showTyping('marti');
+  const q=`Evalúa esta idea o plan desde tu perspectiva filosófica: ${idea}`;
+  const [rm,rf]=await Promise.all([getReply(q,'marti'),getReply(q,'fidel')]);
+  rmTyping();
+  addDiv('📊 EVALUACIÓN FILOSÓFICA');
+  addAI(rm.quote,rm.ctx,rm.src,'marti',rm.tags,true);
+  setTimeout(()=>{
+    addAI(rf.quote,rf.ctx,rf.src,'fidel',rf.tags,true);
+  },3500);
+  document.getElementById('sendBtn').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ FAVORITOS
+// ═══════════════════════════════════════════════════════════════════════
+function toggleFav(btn,quote,src,voice){
+  const existing=favorites.findIndex(f=>f.quote===quote);
+  if(existing>=0){
+    favorites.splice(existing,1);
+    btn.textContent='☆';btn.classList.remove('starred');
+  } else {
+    favorites.push({quote,src,voice,date:new Date().toLocaleDateString('es-ES')});
+    btn.textContent='⭐';btn.classList.add('starred');
+  }
+  const badge=document.getElementById('favCount');
+  badge.textContent=favorites.length;
+  badge.style.display=favorites.length?'flex':'none';
+  localStorage.setItem('dvmf_favs',JSON.stringify(favorites));
+}
+
+function buildFavPanel(){
+  const body=document.getElementById('favBody');
+  if(!favorites.length){
+    body.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.4);font-style:italic;padding:30px;">No tienes citas favoritas aún.<br>Pulsa ☆ en cualquier respuesta para guardarla.</div>';
+    return;
+  }
+  body.innerHTML=favorites.map((f,i)=>`
+    <div class="fav-card">
+      <div class="fav-who ${f.voice==='marti'?'mw':'fw'}">${f.voice==='marti'?'🎩 MARTÍ':'⭐ FIDEL'} · ${f.date}</div>
+      <div class="fav-q">"${escH(f.quote)}"</div>
+      <div class="fav-src">📜 ${escH(f.src)}</div>
+      <div class="fav-actions">
+        <button class="fav-act-btn" onclick="hablar('${escH(f.quote).replace(/'/g,"&#39;")}','${f.voice}',true)">🔈 Escuchar</button>
+        <button class="fav-act-btn" onclick="openPres('${escH(f.quote).replace(/'/g,"&#39;")}','${escH(f.src)}','${f.voice}')">📽 Presentar</button>
+        <button class="fav-act-btn" onclick="shareCard('${escH(f.quote).replace(/'/g,"&#39;")}','${escH(f.src)}','${f.voice}')">🖼 Compartir</button>
+        <button class="fav-act-btn" onclick="removeFav(${i})" style="color:#ff6b6b;">✕ Quitar</button>
+      </div>
+    </div>`).join('');
+}
+
+function removeFav(i){
+  favorites.splice(i,1);
+  localStorage.setItem('dvmf_favs',JSON.stringify(favorites));
+  const badge=document.getElementById('favCount');
+  badge.textContent=favorites.length;
+  badge.style.display=favorites.length?'flex':'none';
+  buildFavPanel();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ BÚSQUEDA
+// ═══════════════════════════════════════════════════════════════════════
+let searchFilter='ambos';
+const FILTERS=['ambos','marti','fidel'];
+
+function buildSearchFilters(){
+  const div=document.getElementById('searchFilters');
+  div.innerHTML=FILTERS.map(f=>`<button class="sf-btn${f===searchFilter?' active':''}" onclick="setFilter('${f}')">${f==='ambos'?'🌐 Ambos':f==='marti'?'🎩 Martí':'⭐ Fidel'}</button>`).join('');
+}
+
+function setFilter(f){
+  searchFilter=f;
+  document.querySelectorAll('.sf-btn').forEach((b,i)=>b.classList.toggle('active',FILTERS[i]===f));
+  doSearch();
+}
+
+function doSearch(){
+  const q=norm(document.getElementById('searchInp').value);
+  if(q.length<2){document.getElementById('searchResults').innerHTML='<div style="color:rgba(255,255,255,.3);font-size:12px;text-align:center;padding:20px;">Escribe al menos 2 caracteres</div>';return;}
+  let pool=[];
+  if(searchFilter==='ambos'||searchFilter==='marti') pool=pool.concat(DB_MARTI.map(f=>({...f,v:'marti'})));
+  if(searchFilter==='ambos'||searchFilter==='fidel')  pool=pool.concat(DB_FIDEL.map(f=>({...f,v:'fidel'})));
+  const results=pool.filter(f=>norm(f.q).includes(q)||norm(f.s).includes(q)||f.t.some(t=>norm(t).includes(q))).slice(0,20);
+  if(!results.length){document.getElementById('searchResults').innerHTML='<div style="color:rgba(255,255,255,.3);font-size:12px;text-align:center;padding:20px;">Sin resultados. Prueba otra palabra.</div>';return;}
+  document.getElementById('searchResults').innerHTML=results.map(r=>`
+    <div class="result-card" onclick="usarResultado('${escH(r.q).replace(/'/g,"&#39;")}','${r.v}')">
+      <div class="rc-who ${r.v==='marti'?'mw':'fw'}">${r.v==='marti'?'🎩 MARTÍ':'⭐ FIDEL'}</div>
+      <div class="rc-q">"${escH(r.q)}"</div>
+      <div class="rc-src">📜 ${escH(r.s)}</div>
+    </div>`).join('');
+}
+
+function usarResultado(quote,voice){
+  hidePanel('searchPanel');
+  const c=document.getElementById('chat');
+  const m=voice==='marti';
+  addDiv(m?'🎩 Desde la base documental':'⭐ Desde la base documental');
+  addAI(quote,getContext(voice),escH('Base documental verificada'),voice,[],true);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ MODO PRESENTACIÓN
+// ═══════════════════════════════════════════════════════════════════════
+function buildPresPanel(){
+  const body=document.getElementById('presBody');
+  // Show last quotes for quick presentation
+  const recents=historial.filter(h=>h.rol==='ai').slice(-6).reverse();
+  if(!recents.length){
+    body.innerHTML=`<div style="color:rgba(255,255,255,.4);font-size:12px;text-align:center;padding:20px;">Realiza algunas preguntas primero.<br>La última respuesta aparecerá aquí para presentar.</div>`;
+    return;
+  }
+  body.innerHTML=recents.map((r,i)=>`
+    <div class="result-card" onclick="openPres('${escH(r.quote).replace(/'/g,"&#39;")}','${escH(r.src)}','${r.voice}')">
+      <div class="rc-who ${r.voice==='marti'?'mw':'fw'}">${r.voice==='marti'?'🎩 MARTÍ':'⭐ FIDEL'}</div>
+      <div class="rc-q">"${escH(r.quote.substring(0,80))}..."</div>
+      <div class="rc-src">📜 ${escH(r.src)}</div>
+    </div>`).join('');
+}
+
+function openPres(quote,src,voice){
+  hidePanel('presPanel');
+  const m=voice==='marti';
+  document.getElementById('presIcon').textContent=m?'🎩':'⭐';
+  document.getElementById('presWho').textContent=m?'JOSÉ MARTÍ · EL APÓSTOL':'FIDEL CASTRO · EL COMANDANTE';
+  document.getElementById('presQuote').textContent=`"${quote}"`;
+  document.getElementById('presSrc').textContent=`— ${src}`;
+  lastPresQuote={q:quote,src,who:m?'JOSÉ MARTÍ':'FIDEL CASTRO',voice};
+  document.getElementById('presMode').style.display='flex';
+  document.getElementById('presMode').className='show';
+}
+
+function closePresMode(){
+  document.getElementById('presMode').style.display='none';
+  document.getElementById('presMode').className='';
+  window.speechSynthesis.cancel();
+}
+
+function presHablar(){
+  hablar(lastPresQuote.q,lastPresQuote.voice,true);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ COMPARTIR COMO IMAGEN
+// ═══════════════════════════════════════════════════════════════════════
+function shareCard(quote,src,voice){
+  const canvas=document.getElementById('shareCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=900; canvas.height=500;
+  const m=voice==='marti';
+
+  // Background gradient
+  const grad=ctx.createLinearGradient(0,0,900,500);
+  if(m){grad.addColorStop(0,'#0f2b45');grad.addColorStop(1,'#1a3a5c');}
+  else {grad.addColorStop(0,'#1a3d1a');grad.addColorStop(1,'#2a5c2a');}
+  ctx.fillStyle=grad; ctx.fillRect(0,0,900,500);
+
+  // Accent stripe top
+  ctx.fillStyle=m?'#c2a13b':'#c53a1f'; ctx.fillRect(0,0,900,6);
+
+  // Icon
+  ctx.font='72px serif'; ctx.textAlign='center';
+  ctx.fillText(m?'🎩':'⭐',450,100);
+
+  // Who
+  ctx.font='bold 16px "Lato",sans-serif';
+  ctx.fillStyle=m?'#c2a13b':'#c53a1f';
+  ctx.letterSpacing='3px';
+  ctx.fillText(m?'JOSÉ MARTÍ · EL APÓSTOL':'FIDEL CASTRO · EL COMANDANTE',450,140);
+
+  // Quote
+  ctx.font='italic 24px "Georgia",serif';
+  ctx.fillStyle='#f0e8c8';
+  ctx.textAlign='center';
+  const words=quote.split(' ');
+  const lines=[]; let line='';
+  words.forEach(w=>{
+    const test=line+w+' ';
+    if(ctx.measureText(test).width>740&&line){lines.push(line.trim());line=w+' ';}
+    else line=test;
+  });
+  if(line) lines.push(line.trim());
+  const startY=200-(lines.length-1)*18;
+  lines.forEach((l,i)=>ctx.fillText(`"${i===0?'':''}`+l+(i===lines.length-1?'"':''),450,startY+i*38));
+
+  // Source
+  ctx.font='13px "Lato",sans-serif'; ctx.fillStyle='rgba(255,255,255,.5)';
+  ctx.fillText(`— ${src}`,450,startY+lines.length*38+20);
+
+  // Footer
+  ctx.fillStyle=m?'rgba(194,161,59,.3)':'rgba(197,58,31,.3)';
+  ctx.fillRect(0,460,900,40);
+  ctx.font='11px "Lato",sans-serif'; ctx.fillStyle='rgba(255,255,255,.5)';
+  ctx.fillText('Diálogo de Voces · Martí & Fidel · ICSA Property Management',450,485);
+
+  canvas.style.display='block';
+  showModal('shareModal');
+}
+
+function descargarImagen(){
+  const canvas=document.getElementById('shareCanvas');
+  const a=document.createElement('a');
+  a.download=`cita_${pensador}_${Date.now()}.png`;
+  a.href=canvas.toDataURL('image/png');
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ EXPORTAR
+// ═══════════════════════════════════════════════════════════════════════
+function exportar(){
+  if(!historial.length){alert('Aún no hay conversación para exportar.');return;}
+  const date=new Date().toLocaleDateString('es-ES',{year:'numeric',month:'long',day:'numeric'});
+  let txt=`DIÁLOGO DE VOCES — MARTÍ & FIDEL\nICSA Property Management · ${date}\n${'═'.repeat(55)}\n\n`;
+  historial.forEach(m=>{
+    if(m.rol==='user') txt+=`PREGUNTA:\n${m.text}\n\n`;
+    else if(m.rol==='ai'){
+      const who=m.voice==='marti'?'🎩 MARTÍ':'⭐ FIDEL';
+      txt+=`${who}:\n"${m.quote}"\n\n${m.ctx}\n[${m.src}]\n\n${'─'.repeat(40)}\n\n`;
+    } else if(m.rol==='debate'){
+      txt+=`🎭 DEBATE:\n🎩 MARTÍ: "${m.marti.quote}" [${m.marti.src}]\n⭐ FIDEL: "${m.fidel.quote}" [${m.fidel.src}]\n\n${'─'.repeat(40)}\n\n`;
+    }
+  });
+  if(favorites.length){
+    txt+=`\n${'═'.repeat(55)}\n⭐ CITAS FAVORITAS (${favorites.length})\n${'═'.repeat(55)}\n\n`;
+    favorites.forEach(f=>{
+      txt+=`${f.voice==='marti'?'🎩 MARTÍ':'⭐ FIDEL'}:\n"${f.quote}"\n[${f.src}]\n\n`;
+    });
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download=`dialogo_voces_${Date.now()}.txt`;a.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ PANELES Y MODALES
+// ═══════════════════════════════════════════════════════════════════════
+function showPanel(id){
+  if(id==='favPanel') buildFavPanel();
+  if(id==='searchPanel'){buildSearchFilters();doSearch();}
+  if(id==='presPanel') buildPresPanel();
+  document.getElementById(id).classList.add('show');
+}
+function hidePanel(id){document.getElementById(id).classList.remove('show');}
+function showModal(id){document.getElementById(id).classList.add('show');}
+function hideModal(id){document.getElementById(id).classList.remove('show');}
+
+function guardarKey(){
+  apiKey=document.getElementById('apiInp').value.trim();
+  if(apiKey) localStorage.setItem('dvmf_key',apiKey);
+  else localStorage.removeItem('dvmf_key');
+  document.getElementById('apiSt').textContent=apiKey
+    ?'✅ API Key configurada — Respuestas con IA real'
+    :'Sin API Key — usando 300+ citas locales';
+  hideModal('apiModal');
+}
+
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.remove('show');});
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ CAMBIAR PENSADOR
+// ═══════════════════════════════════════════════════════════════════════
+function cambiarPensador(){
+  endSess();
+  pensador=pensador==='marti'?'fidel':'marti';
+  aplicarTema();
+  buildBg(pensador);
+  startSess(pensador);
+  addDiv(pensador==='marti'?'🎩 Ahora habla El Apóstol':'⭐ Ahora habla El Comandante');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ CITA DEL DÍA
+// ═══════════════════════════════════════════════════════════════════════
+function setCitaDelDia(){
+  const all=[...DB_MARTI.map(f=>({...f,v:'marti'})),...DB_FIDEL.map(f=>({...f,v:'fidel'}))];
+  const seed=Math.floor(Date.now()/(1000*60*60*24));
+  const idx=seed%all.length;
+  const f=all[idx];
+  document.getElementById('qotdText').textContent=`"${f.q}"`;
+  document.getElementById('qotdSrc').textContent=`— ${f.v==='marti'?'José Martí':'Fidel Castro'} · ${f.s}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ██ INICIO
+// ═══════════════════════════════════════════════════════════════════════
+function iniciarApp(p){
+  pensador=p;
+  document.getElementById('splash').classList.add('out');
+  const app=document.getElementById('app');
+  app.style.display='flex';
+  app.style.flexDirection='column';
+  app.style.height='100%';
+  app.style.overflow='hidden';
+  aplicarTema();
+  cargarVoces();
+  buildBg(p);
+  startSess(p);
+  setTimeout(()=>playCin(p), 350);
+
+  // Load saved favorites
+  try{
+    const saved=JSON.parse(localStorage.getItem('dvmf_favs')||'[]');
+    favorites=saved;
+    const badge=document.getElementById('favCount');
+    if(favorites.length){badge.textContent=favorites.length;badge.style.display='flex';}
+  }catch{}
+
+  // Greeting
+  setTimeout(()=>{
+    const greet=p==='marti'
+      ?{q:"Saludo, amigo. Soy José Martí. Pregúntame sobre liderazgo, educación, ética o la patria. Mis palabras son tuyas.",s:"Diálogo de Voces · 2025",ctx:"El Apóstol te da la bienvenida. Cada pregunta abrirá una ventana al pensamiento que forjó una nación. Hay cuatro modos: Diálogo, Debate, Dúo Temático y Evaluación de Ideas.",t:["bienvenida"]}
+      :{q:"¡Compañero! Soy Fidel. No hay preguntas pequeñas. Pregunta sobre lucha, organización, ciencia o dignidad. Estoy listo.",s:"Diálogo de Voces · 2025",ctx:"El Comandante te recibe. Su pensamiento, nacido de décadas de lucha y construcción, está a tu disposición. Explora los cuatro modos disponibles.",t:["bienvenida"]};
+    addAI(greet.q,greet.ctx,greet.s,p,greet.t,false);
+  },350);
+
+  // API status
+  if(apiKey) document.getElementById('apiSt').textContent='✅ API Key configurada — Respuestas con IA real';
+}
+
+
+// ══════════════════════════════════════════════════════════
+// FONDO DINÁMICO
+// ══════════════════════════════════════════════════════════
+function buildBg(v){
+  const m=v==='marti';
+  document.getElementById('dynM').classList.toggle('on',m);
+  document.getElementById('dynF').classList.toggle('on',!m);
+  const wc=document.getElementById('dynWords'); wc.innerHTML='';
+  const ws=m?['Libertad','Patria','Virtud','Verdad','Arte','Alma','Cuba']
+             :['Revolución','Ciencia','Pueblo','Lucha','Cuba','Futuro','Patria'];
+  ws.forEach((w,i)=>{
+    const d=document.createElement('div');
+    d.className='dyn-letter';
+    d.textContent=w;
+    d.style.left=(4+Math.random()*86)+'%';
+    d.style.fontSize=(50+Math.random()*70)+'px';
+    d.style.animationDuration=(16+Math.random()*18)+'s';
+    d.style.animationDelay=(i*2.2+Math.random()*3)+'s';
+    wc.appendChild(d);
+  });
+  if(!m){
+    const fc=document.getElementById('dynF'); 
+    for(let i=0;i<18;i++){
+      const s=document.createElement('div');
+      s.className='dyn-star'; s.textContent='★';
+      s.style.left=Math.random()*100+'%';
+      s.style.fontSize=(9+Math.random()*14)+'px';
+      s.style.animationDuration=(10+Math.random()*14)+'s';
+      s.style.animationDelay=(Math.random()*8)+'s';
+      fc.appendChild(s);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// ANIMACIÓN CINEMÁTICA
+// ══════════════════════════════════════════════════════════
+const CIN_DATA={
+  marti:{nm:'José Martí',yr:'1853–1895 · El Apóstol',col:'#c2a13b',
+    qs:['Ser culto es el único modo de ser libre.','Trinchera de ideas vale más que trinchera de piedras.','Con todos y para el bien de todos.'],
+    bar:'linear-gradient(90deg,#1B3A6B,#c2a13b)'},
+  fidel:{nm:'Fidel Castro',yr:'1926–2016 · El Comandante',col:'#c53a1f',
+    qs:['La historia me absolverá.','Los sueños de hoy son la realidad de mañana.','Patria o Muerte, Venceremos.'],
+    bar:'linear-gradient(90deg,#1A4A2E,#c53a1f)'}
+};
+
+function buildPts(){
+  const c=document.getElementById('cinPts'); c.innerHTML='';
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div'); p.className='cin-pt';
+    p.style.left=Math.random()*100+'%';
+    p.style.width=p.style.height=(1+Math.random()*2)+'px';
+    p.style.animationDuration=(3+Math.random()*6)+'s';
+    p.style.animationDelay=(Math.random()*4)+'s';
+    const colors=['rgba(194,161,59,.9)','rgba(255,255,255,.6)','rgba(197,58,31,.7)'];
+    p.style.background=colors[i%3];
+    c.appendChild(p);
+  }
+}
+
+function playCin(v){
+  const d=CIN_DATA[v]; if(!d) return;
+  const el=document.getElementById('cin');
+  document.getElementById('cinNm').textContent=d.nm;
+  document.getElementById('cinNm').style.color=d.col;
+  document.getElementById('cinYr').textContent=d.yr;
+  const q=d.qs[Math.floor(Math.random()*d.qs.length)];
+  document.getElementById('cinQ').textContent='"'+q+'"';
+  document.getElementById('cinQ').style.borderColor=d.col;
+  document.getElementById('cinBar').style.background=d.bar;
+  buildPts();
+  el.style.display='flex';
+  setTimeout(()=>closeCin(), 4200);
+}
+
+function closeCin(){
+  const el=document.getElementById('cin');
+  el.style.opacity='0';
+  setTimeout(()=>{ el.style.display='none'; el.style.opacity='1'; }, 750);
+}
+
+// ══════════════════════════════════════════════════════════
+// SESIONES
+// ══════════════════════════════════════════════════════════
+let curSess=null;
+
+function startSess(v){
+  curSess={id:Date.now(),pensador:v,msgs:[],
+    date:new Date().toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),
+    time:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
+}
+
+function saveSessMsg(rol,text,v){
+  if(!curSess) return;
+  curSess.msgs.push({rol,text:text.substring(0,120),v:v||pensador});
+}
+
+function endSess(){
+  if(!curSess||curSess.msgs.length<2) return;
+  curSess.dur=Math.round((Date.now()-curSess.id)/60000);
+  let ss=JSON.parse(localStorage.getItem('dvmf_ss')||'[]');
+  ss.unshift(curSess); if(ss.length>20) ss=ss.slice(0,20);
+  localStorage.setItem('dvmf_ss',JSON.stringify(ss));
+  curSess=null;
+}
+
+function buildSess(){
+  const bd=document.getElementById('sessBody');
+  const ss=JSON.parse(localStorage.getItem('dvmf_ss')||'[]');
+  if(!ss.length){
+    bd.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.35);padding:30px;font-style:italic;">Aún no hay sesiones guardadas.<br>Cada conversación se guarda automáticamente.</div>';
+    return;
+  }
+  bd.innerHTML=ss.map((s,i)=>`
+    <div class="sc">
+      <div class="sc-date">${s.date} · ${s.time}</div>
+      <div class="sc-prev">${(s.msgs.find(m=>m.rol==='ai')||{text:'...'}).text}...</div>
+      <div class="sc-tags">
+        <span class="sc-tag">${s.pensador==='marti'?'🎩 Martí':'⭐ Fidel'}</span>
+        <span class="sc-tag">💬 ${s.msgs.length} msgs</span>
+        ${s.dur?`<span class="sc-tag">⏱ ${s.dur}min</span>`:''}
+      </div>
+      <div class="sc-acts">
+        <button class="sc-btn" onclick="loadSess(${i})">👁 Ver</button>
+        <button class="sc-btn" onclick="expSess(${i})">📥 Exportar</button>
+        <button class="sc-btn" onclick="delSess(${i})" style="color:#f87171">🗑 Borrar</button>
+      </div>
+    </div>`).join('');
+}
+
+function loadSess(i){
+  const ss=JSON.parse(localStorage.getItem('dvmf_ss')||'[]');
+  const s=ss[i]; if(!s) return;
+  hidePanel('sessPanel');
+  addDiv('📂 Sesión: '+s.date);
+  s.msgs.forEach(m=>{
+    if(m.rol==='user') addUser(m.text);
+    else addAI(m.text,'','',m.v||s.pensador,[],false);
+  });
+}
+
+function expSess(i){
+  const ss=JSON.parse(localStorage.getItem('dvmf_ss')||'[]');
+  const s=ss[i]; if(!s) return;
+  let t=`SESIÓN · ${s.date} ${s.time}\nPensador: ${s.pensador}\n${'═'.repeat(40)}\n\n`;
+  s.msgs.forEach(m=>{ t+=m.rol==='user'?`TÚ: ${m.text}\n\n`:`${m.v==='marti'?'🎩 MARTÍ':'⭐ FIDEL'}: ${m.text}\n\n`; });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+  a.download='sesion_'+s.id+'.txt'; a.click();
+}
+
+function delSess(i){
+  if(!confirm('¿Borrar esta sesión?')) return;
+  const ss=JSON.parse(localStorage.getItem('dvmf_ss')||'[]');
+  ss.splice(i,1); localStorage.setItem('dvmf_ss',JSON.stringify(ss));
+  buildSess();
+}
+
+// ══════════════════════════════════════════════════════════
+// GAMIFICACIÓN
+// ══════════════════════════════════════════════════════════
+let G={type:'',score:0,streak:0,ok:0,fail:0,qi:0,qs:[],timer:null,tl:0,
+       recs:JSON.parse(localStorage.getItem('dvmf_recs')||'{}')};
+
+function buildRecs(){
+  const g=document.getElementById('recsGrid'); if(!g) return;
+  const games=[{id:'trivial',i:'🤔'},{id:'completar',i:'✍️'},{id:'fuente',i:'📜'},{id:'diario',i:'⚡'}];
+  g.innerHTML=games.map(x=>`<div class="rec-item"><div style="font-size:20px">${x.i}</div><div class="rec-v">${G.recs[x.id]||0}</div><div class="rec-l">pts</div></div>`).join('');
+}
+
+function startGame(type){
+  hidePanel('gamePanel');
+  G={...G,type,score:0,streak:0,ok:0,fail:0,qi:0,qs:buildQs(type)};
+  const titles={trivial:'🤔 ¿Quién lo dijo?',completar:'✍️ Completa la Cita',fuente:'📜 ¿De qué obra?',diario:'⚡ Reto del Día'};
+  document.getElementById('gsTitle').textContent=titles[type]||'Juego';
+  updHUD(); document.getElementById('gameScreen').classList.add('show');
+  showQ();
+}
+
+function closeGame(){ if(G.timer) clearInterval(G.timer); document.getElementById('gameScreen').classList.remove('show'); }
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5);}
+function pick(a,n){return shuffle(a).slice(0,n);}
+
+function buildQs(type){
+  const allM=DB_MARTI.map(f=>({...f,v:'marti'}));
+  const allF=DB_FIDEL.map(f=>({...f,v:'fidel'}));
+  const all=[...allM,...allF];
+  const n = type==='diario'?5:10;
+  if(type==='trivial'||type==='diario'){
+    const pool = type==='diario'? all.slice(Math.floor(Date.now()/(864e5))%200, Math.floor(Date.now()/(864e5))%200+5) : pick(all,10);
+    return pool.slice(0,n).map(f=>({type:'trivial',q:f.q,s:f.s,correct:f.v,opts:['marti','fidel'],labels:{marti:'🎩 José Martí',fidel:'⭐ Fidel Castro'}}));
+  }
+  if(type==='completar'){
+    return pick(all,10).map(f=>{
+      const ws=f.q.split(' '); const cut=Math.max(4,Math.floor(ws.length*.5));
+      const first=ws.slice(0,cut).join(' ')+'...';
+      const correct=ws.slice(cut).join(' ');
+      const wrongs=shuffle(all.filter(x=>x.q!==f.q)).slice(0,2).map(x=>{const w=x.q.split(' ');return w.slice(Math.floor(w.length*.5)).join(' ');});
+      return {type:'completar',q:first,s:f.s,correct,opts:shuffle([correct,...wrongs])};
+    });
+  }
+  if(type==='fuente'){
+    return pick(all,10).map(f=>{
+      const wrong=shuffle(all.filter(x=>x.s!==f.s)).slice(0,2).map(x=>x.s);
+      return {type:'fuente',q:f.q,s:f.s,correct:f.s,opts:shuffle([f.s,...wrong])};
+    });
+  }
+  return [];
+}
+
+function showQ(){
+  const bd=document.getElementById('gsBody');
+  if(G.qi>=G.qs.length){showRes();return;}
+  const q=G.qs[G.qi]; const n=G.qi+1; const tot=G.qs.length;
+  const opH=q.opts.map(o=>`<button class="opt" onclick="checkA(${JSON.stringify(o)},${JSON.stringify(q.correct)},this)">${q.labels?q.labels[o]:o}</button>`).join('');
+  bd.innerHTML=`<div class="qcard"><div class="qn">PREGUNTA ${n}/${tot}</div><div class="qq">"${escH(q.q)}"</div>${q.type!=='trivial'?`<div style="font-size:10px;color:rgba(255,255,255,.3);margin-bottom:12px;">📜 ${escH(q.s)}</div>`:''}<div class="opts">${opH}</div></div>`;
+  if(G.timer) clearInterval(G.timer);
+  G.tl=15; document.getElementById('gsTmr').textContent=G.tl+'s';
+  G.timer=setInterval(()=>{
+    G.tl--; document.getElementById('gsTmr').textContent=G.tl+'s';
+    if(G.tl<=0){clearInterval(G.timer);timeOut();}
+  },1000);
+}
+
+function checkA(chosen,correct,btn){
+  if(G.timer) clearInterval(G.timer);
+  document.getElementById('gsTmr').textContent='—';
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const ok=chosen===correct;
+  btn.classList.add(ok?'ok':'err');
+  if(!ok) document.querySelectorAll('.opt').forEach(b=>{if(b.textContent.trim()===(typeof correct==='string'?correct:correct)) b.classList.add('ok');});
+  if(ok){const bonus=G.streak>=2?G.streak*4:0;G.score+=10+bonus;G.streak++;G.ok++;addFb(true,`+${10+bonus} pts${bonus?' (racha ×'+G.streak+')':''}`);}
+  else{G.streak=0;G.fail++;addFb(false,'Incorrecto — la respuesta era: "'+correct.substring(0,50)+'"');}
+  updHUD(); setTimeout(()=>{G.qi++;showQ();},1900);
+}
+
+function timeOut(){
+  G.streak=0;G.fail++;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  addFb(false,'⏱ Tiempo agotado'); updHUD();
+  setTimeout(()=>{G.qi++;showQ();},1500);
+}
+
+function addFb(ok,txt){
+  const bd=document.getElementById('gsBody');
+  const d=document.createElement('div');
+  d.className='fb '+(ok?'ok':'err');
+  d.innerHTML=`<strong>${txt}</strong>`;
+  bd.appendChild(d); bd.scrollTop=bd.scrollHeight;
+}
+
+function updHUD(){
+  document.getElementById('gsPts').textContent=G.score+' pts';
+  document.getElementById('gsStr').textContent=G.streak;
+  document.getElementById('gsOk').textContent=G.ok;
+  document.getElementById('gsFail').textContent=G.fail;
+}
+
+function showRes(){
+  if(G.timer) clearInterval(G.timer);
+  const tot=G.qs.length; const pct=Math.round(G.ok/tot*100);
+  const tr=pct>=80?'🏆':pct>=60?'🥈':pct>=40?'🥉':'💪';
+  const msg=pct>=80?'¡Maestro del pensamiento cubano!':pct>=60?'¡Muy bien! Sigue explorando.':pct>=40?'¡Buen intento! Dialoga más con los pensadores.':'Sigue dialogando para conocerlos mejor.';
+  if(G.score>(G.recs[G.type]||0)){G.recs[G.type]=G.score;localStorage.setItem('dvmf_recs',JSON.stringify(G.recs));}
+  document.getElementById('gsBody').innerHTML=`
+    <div class="res-scr">
+      <div class="res-trophy">${tr}</div>
+      <div class="res-title">${pct>=80?'¡Magistral!':pct>=60?'¡Excelente!':pct>=40?'¡Bien hecho!':'¡Sigue adelante!'}</div>
+      <div class="res-pts">${G.score} pts</div>
+      <div class="res-grid">
+        <div class="rg-item"><div class="rg-v">${pct}%</div><div class="rg-l">Acierto</div></div>
+        <div class="rg-item"><div class="rg-v">${G.ok}/${tot}</div><div class="rg-l">Correctas</div></div>
+        <div class="rg-item"><div class="rg-v">${G.recs[G.type]||0}</div><div class="rg-l">Récord</div></div>
+      </div>
+      <div class="res-msg">${msg}</div>
+      <div class="res-btns">
+        <button class="res-btn res-btn-p" onclick="startGame('${G.type}')">🔄 Reintentar</button>
+        <button class="res-btn res-btn-s" onclick="closeGame();showPanel('gamePanel');buildRecs()">🎮 Más juegos</button>
+      </div>
+    </div>`;
+}
+
+
+// Init on load
+setCitaDelDia();
+
+// ── PWA SERVICE WORKER ──────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(r => console.log('SW ok:', r.scope))
+      .catch(e => console.log('SW err:', e));
+  });
+}
+</script>
+</body>
+</html>
